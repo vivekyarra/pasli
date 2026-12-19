@@ -3559,3 +3559,62 @@ body {
     animation: none;
   }
 }
+
+/* Recent counts ----------------------------------------------------------- */
+.history-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 13px 14px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: rgba(20, 32, 56, 0.72);
+}
+.history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+}
+.history-head .link-btn {
+  font-size: 12.5px;
+}
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.history-row {
+  display: grid;
+  grid-template-columns: 10px auto 1fr auto;
+  align-items: center;
+  gap: 9px;
+  font-size: 13.5px;
+}
+.history-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--level);
+  box-shadow: 0 0 8px var(--level-glow);
+}
+.history-rate {
+  font-weight: 700;
+  color: var(--text-strong);
+}
+.history-level {
+  color: var(--level);
+  font-weight: 600;
+}
+.history-time {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.history-share {
+  align-self: flex-start;
+}

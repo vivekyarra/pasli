@@ -12,7 +12,7 @@ Record on a phone held upright, or screen-record the phone. Do not film a sick c
 | 1:40–1:55 | First fast result is yellow; second is red. Hindi voice plays | "One fast count is yellow, because crying raises the rate. Fast twice is red, spoken in Hindi." |
 | 1:55–2:20 | Tap "Alert ASHA didi". Second phone: ASHA dashboard shows the alert; she acknowledges. Then show the unanswered path reaching 108 | "The ASHA worker gets the alert. If she doesn't answer, it goes to the nurse. If nobody answers, the parent is told to call 108." |
 | 2:20–2:40 | Architecture diagram from the README | "The count runs on the phone, offline. AWS carries the handoff: Step Functions waits for each person, Lambda and DynamoDB store it, Cognito, SNS and EventBridge handle sign-in, SMS and the day-3 follow-up, and Polly made the Hindi voice. Amplify hosts it." |
-| 2:40–2:55 | Validation table from the README | "In simulation it stays accurate and refuses when it can't see. With nobody breathing it refused every time. We haven't yet tested on real children, and it is a counter, not a diagnosis." |
+| 2:40–2:55 | Validation table from the README | "On real infant videos with every breath marked by hand, each count it gave was within two breaths of the annotators, and it refused the videos it could not read. It is a small sample and a counter, not a diagnosis." |
 | 2:55–3:00 | Home screen with the snowy scene | "Pasli. Every little breath matters." |
 
 ## Before recording

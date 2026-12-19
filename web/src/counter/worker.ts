@@ -6,7 +6,7 @@
  * difference) from the main thread, and runs the full DSP + quality gate here
  * so the UI thread stays smooth at 15 fps.
  */
-import { analyzeCapture, thresholdsFromConfig, type CaptureInput, type MotionSample } from './dsp';
+import { analyzeCapture, thresholdsFromConfig, type CaptureInput, type ChannelKind, type MotionSample } from './dsp';
 import { CONFIG } from '../config';
 
 const TH = thresholdsFromConfig(CONFIG);
@@ -17,6 +17,7 @@ let cells: Float32Array[] = [];
 let brightness: number[] = [];
 let diffs: number[] = [];
 let frameMeans: number[] = [];
+let kind: ChannelKind = 'intensity';
 
 function reset(): void {
   timestamps = [];
@@ -39,7 +40,7 @@ function livePreview(): number[] {
     const ser = new Float64Array(take);
     let m = 0;
     for (let i = 0; i < take; i++) {
-      const v = cells[start + i][c] / Math.max(1e-6, frameMeans[start + i]);
+      const v = kind === 'intensity' ? cells[start + i][c] / Math.max(1e-6, frameMeans[start + i]) : cells[start + i][c];
       ser[i] = v;
       m += v;
     }
@@ -79,12 +80,13 @@ function livePreview(): number[] {
 
 ctx.onmessage = (ev: MessageEvent) => {
   const msg = ev.data as
-    | { type: 'start' }
+    | { type: 'start'; kind?: ChannelKind }
     | { type: 'frame'; ts: number; cells: Float32Array; brightness: number; diff: number }
     | { type: 'stop'; motion: MotionSample[] };
 
   if (msg.type === 'start') {
     reset();
+    kind = msg.kind ?? 'intensity';
     return;
   }
   if (msg.type === 'frame') {
@@ -102,6 +104,7 @@ ctx.onmessage = (ev: MessageEvent) => {
   }
   if (msg.type === 'stop') {
     const input: CaptureInput = {
+      kind,
       timestamps,
       cells,
       brightness,

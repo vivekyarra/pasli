@@ -7,6 +7,7 @@ import { Waveform } from '../components/Waveform';
 import { pickName, pickVillage } from '../api/names';
 import { apiMode } from '../api/client';
 import type { Session } from '../state';
+import { clearHistory, historyShareText, loadHistory, type HistoryEntry } from '../history';
 
 const HERO_WAVE = [
   0, 0.4, 0.9, 0.6, -0.2, -0.8, -1, -0.4, 0.5, 1, 0.7, 0, -0.7, -0.9, -0.3, 0.6, 1, 0.5, -0.1, -0.8, -0.9, -0.4,
@@ -30,6 +31,27 @@ export function HomeScreen({
 }) {
   const { t, lang } = useI18n();
   const [online, setOnline] = useState(typeof navigator === 'undefined' ? true : navigator.onLine);
+  const [history, setHistory] = useState<HistoryEntry[]>(() => loadHistory());
+  const [shared, setShared] = useState(false);
+
+  const shareHistory = async () => {
+    const text = historyShareText(history, t, lang === 'hi' ? 'hi-IN' : 'en-IN');
+    try {
+      if (navigator.share) {
+        await navigator.share({ text });
+        return;
+      }
+    } catch {
+      return; // the share sheet was closed
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      setShared(true);
+      window.setTimeout(() => setShared(false), 2200);
+    } catch {
+      window.location.href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+    }
+  };
 
   useEffect(() => {
     const up = () => setOnline(true);
@@ -112,6 +134,43 @@ export function HomeScreen({
               <strong>{t('home.pending', { n: pendingCount })}</strong>
             </span>
           </div>
+        )}
+
+        {history.length > 0 && (
+          <section className="history-card" aria-label={t('history.title')}>
+            <div className="history-head">
+              <strong>{t('history.title')}</strong>
+              <button
+                type="button"
+                className="link-btn"
+                onClick={() => {
+                  clearHistory();
+                  setHistory([]);
+                }}
+              >
+                {t('history.clear')}
+              </button>
+            </div>
+            <ul className="history-list">
+              {history.slice(0, 4).map((e) => (
+                <li key={e.id} className={`history-row level-${e.level}`}>
+                  <span className="history-dot" aria-hidden="true" />
+                  <span className="history-rate">
+                    {e.rate === null ? t('history.dangerSign') : t('history.perMin', { rate: e.rate })}
+                  </span>
+                  <span className="history-level">{t(`history.level.${e.level}`)}</span>
+                  <time className="history-time">
+                    {new Date(e.at).toLocaleTimeString(lang === 'hi' ? 'hi-IN' : 'en-IN', { hour: '2-digit', minute: '2-digit' })}
+                    {e.demo ? ` · ${t('common.demo')}` : ''}
+                  </time>
+                </li>
+              ))}
+            </ul>
+            <button type="button" className="btn btn-tonal btn-sm history-share" onClick={() => void shareHistory()}>
+              <Icon name={shared ? 'check' : 'arrowRight'} size={18} />
+              <span>{shared ? t('history.copied') : t('history.share')}</span>
+            </button>
+          </section>
         )}
 
         <div className="home-chips">

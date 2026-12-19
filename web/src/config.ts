@@ -25,10 +25,12 @@ export interface QualityConfig {
   quality: {
     phoneMoved: { accelVarianceThreshold: number; windowSeconds: number; totalMovedSeconds: number };
     tooDark: { meanBrightnessMin: number };
+    lowFrameRate?: { minFreshFps: number };
     babyMoved: { frameDiffThreshold: number; fractionMax: number; absMin?: number; floorFactor?: number; floorOffset?: number };
     noClearBreathing: {
     bandConcentrationMin: number;
     phaseCoherenceMin: number;
+    splitHalfMin?: number;
   };
     methodsDisagree: { maxBpm: number };
     implausible: { minBpm: number; maxBpm: number };

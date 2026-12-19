@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-19T06:55:44.738Z",
+  "generatedAt": "2026-12-19T08:45:42.420Z",
   "engine": "web/src/counter/dsp.ts analyzeCapture",
-  "configVersion": "1.1.0",
+  "configVersion": "1.3.0",
   "thresholds": {
     "fps": 15,
     "lowHz": 0.25,
     "highHz": 1.6,
     "order": 4,
-    "detrendSeconds": 2,
+    "detrendSeconds": 4,
     "padSeconds": 2,
     "topFraction": 0.15,
     "concentrationHalfWidthHz": 0.1,
@@ -19,6 +19,9 @@
     "tooDark": {
       "meanBrightnessMin": 22
     },
+    "lowFrameRate": {
+      "minFreshFps": 5
+    },
     "babyMoved": {
       "frameDiffThreshold": 9,
       "fractionMax": 0.2,
@@ -28,7 +31,8 @@
     },
     "noClearBreathing": {
       "bandConcentrationMin": 0.35,
-      "phaseCoherenceMin": 0.6
+      "phaseCoherenceMin": 0.6,
+      "splitHalfMin": 0
     },
     "methodsDisagree": {
       "maxBpm": 4
@@ -66,7 +70,7 @@
     "within2": 100,
     "within5": 100,
     "over5": 0,
-    "meanConfidence": 0.9971200000000001,
+    "meanConfidence": 0.997773333333333,
     "reasonCounts": {}
   },
   "conditionSummaries": [
@@ -85,7 +89,7 @@
       "within2": 100,
       "within5": 100,
       "over5": 0,
-      "meanConfidence": 0.9969999999999998,
+      "meanConfidence": 0.99816,
       "reasonCounts": {}
     },
     {
@@ -103,7 +107,7 @@
       "within2": 100,
       "within5": 100,
       "over5": 0,
-      "meanConfidence": 0.9969199999999998,
+      "meanConfidence": 0.9975200000000001,
       "reasonCounts": {}
     },
     {
@@ -121,7 +125,7 @@
       "within2": 100,
       "within5": 100,
       "over5": 0,
-      "meanConfidence": 0.9974399999999999,
+      "meanConfidence": 0.9976399999999995,
       "reasonCounts": {}
     }
   ],
@@ -142,7 +146,7 @@
       "within2": 100,
       "within5": 100,
       "over5": 0,
-      "meanConfidence": 0.9984,
+      "meanConfidence": 0.9976,
       "reasonCounts": {}
     },
     {
@@ -161,7 +165,7 @@
       "within2": 100,
       "within5": 100,
       "over5": 0,
-      "meanConfidence": 0.9987999999999999,
+      "meanConfidence": 0.9962,
       "reasonCounts": {}
     },
     {
@@ -180,7 +184,7 @@
       "within2": 100,
       "within5": 100,
       "over5": 0,
-      "meanConfidence": 0.9964000000000001,
+      "meanConfidence": 0.9970000000000001,
       "reasonCounts": {}
     },
     {
@@ -199,7 +203,7 @@
       "within2": 100,
       "within5": 100,
       "over5": 0,
-      "meanConfidence": 0.9991999999999999,
+      "meanConfidence": 1,
       "reasonCounts": {}
     },
     {
@@ -218,13 +222,51 @@
       "within2": 100,
       "within5": 100,
       "over5": 0,
-      "meanConfidence": 0.9922000000000001,
+      "meanConfidence": 1,
       "reasonCounts": {}
     },
     {
       "condition": "dim",
       "conditionLabel": "Dim room",
       "rate": 20,
+      "n": 5,
+      "accepted": 5,
+      "refused": 0,
+      "refusalRate": 0,
+      "mae": 0,
+      "rmse": 0,
+      "bias": 0,
+      "sdError": 0,
+      "maxAbsError": 0,
+      "within2": 100,
+      "within5": 100,
+      "over5": 0,
+      "meanConfidence": 0.998,
+      "reasonCounts": {}
+    },
+    {
+      "condition": "dim",
+      "conditionLabel": "Dim room",
+      "rate": 30,
+      "n": 5,
+      "accepted": 5,
+      "refused": 0,
+      "refusalRate": 0,
+      "mae": 0,
+      "rmse": 0,
+      "bias": 0,
+      "sdError": 0,
+      "maxAbsError": 0,
+      "within2": 100,
+      "within5": 100,
+      "over5": 0,
+      "meanConfidence": 0.9948,
+      "reasonCounts": {}
+    },
+    {
+      "condition": "dim",
+      "conditionLabel": "Dim room",
+      "rate": 40,
       "n": 5,
       "accepted": 5,
       "refused": 0,
@@ -243,44 +285,6 @@
     {
       "condition": "dim",
       "conditionLabel": "Dim room",
-      "rate": 30,
-      "n": 5,
-      "accepted": 5,
-      "refused": 0,
-      "refusalRate": 0,
-      "mae": 0,
-      "rmse": 0,
-      "bias": 0,
-      "sdError": 0,
-      "maxAbsError": 0,
-      "within2": 100,
-      "within5": 100,
-      "over5": 0,
-      "meanConfidence": 0.9994,
-      "reasonCounts": {}
-    },
-    {
-      "condition": "dim",
-      "conditionLabel": "Dim room",
-      "rate": 40,
-      "n": 5,
-      "accepted": 5,
-      "refused": 0,
-      "refusalRate": 0,
-      "mae": 0,
-      "rmse": 0,
-      "bias": 0,
-      "sdError": 0,
-      "maxAbsError": 0,
-      "within2": 100,
-      "within5": 100,
-      "over5": 0,
-      "meanConfidence": 0.9966000000000002,
-      "reasonCounts": {}
-    },
-    {
-      "condition": "dim",
-      "conditionLabel": "Dim room",
       "rate": 50,
       "n": 5,
       "accepted": 5,
@@ -294,7 +298,7 @@
       "within2": 100,
       "within5": 100,
       "over5": 0,
-      "meanConfidence": 0.9994,
+      "meanConfidence": 0.9998000000000001,
       "reasonCounts": {}
     },
     {
@@ -313,7 +317,7 @@
       "within2": 100,
       "within5": 100,
       "over5": 0,
-      "meanConfidence": 0.9924,
+      "meanConfidence": 0.9982,
       "reasonCounts": {}
     },
     {
@@ -332,7 +336,7 @@
       "within2": 100,
       "within5": 100,
       "over5": 0,
-      "meanConfidence": 0.9978,
+      "meanConfidence": 0.9965999999999999,
       "reasonCounts": {}
     },
     {
@@ -351,7 +355,7 @@
       "within2": 100,
       "within5": 100,
       "over5": 0,
-      "meanConfidence": 0.9976,
+      "meanConfidence": 0.9954000000000001,
       "reasonCounts": {}
     },
     {
@@ -370,7 +374,7 @@
       "within2": 100,
       "within5": 100,
       "over5": 0,
-      "meanConfidence": 0.9962,
+      "meanConfidence": 0.9974000000000001,
       "reasonCounts": {}
     },
     {
@@ -389,7 +393,7 @@
       "within2": 100,
       "within5": 100,
       "over5": 0,
-      "meanConfidence": 0.9992000000000001,
+      "meanConfidence": 0.9996,
       "reasonCounts": {}
     },
     {
@@ -408,7 +412,7 @@
       "within2": 100,
       "within5": 100,
       "over5": 0,
-      "meanConfidence": 0.9964000000000001,
+      "meanConfidence": 0.9992000000000001,
       "reasonCounts": {}
     }
   ],
@@ -494,7 +498,7 @@
       "refused": true,
       "reason": "phone_moved",
       "measuredBpm": null,
-      "confidence": 0.995
+      "confidence": 0.75
     },
     {
       "condition": "shake",
@@ -504,7 +508,7 @@
       "refused": true,
       "reason": "phone_moved",
       "measuredBpm": null,
-      "confidence": 0.996
+      "confidence": 0.75
     },
     {
       "condition": "shake",
@@ -514,7 +518,7 @@
       "refused": true,
       "reason": "phone_moved",
       "measuredBpm": null,
-      "confidence": 0.996
+      "confidence": 0.75
     },
     {
       "condition": "shake",
@@ -524,7 +528,7 @@
       "refused": true,
       "reason": "phone_moved",
       "measuredBpm": null,
-      "confidence": 0.998
+      "confidence": 0.75
     },
     {
       "condition": "shake",
@@ -534,7 +538,7 @@
       "refused": true,
       "reason": "phone_moved",
       "measuredBpm": null,
-      "confidence": 0.995
+      "confidence": 0.75
     },
     {
       "condition": "cover",
@@ -544,7 +548,7 @@
       "refused": true,
       "reason": "too_dark",
       "measuredBpm": null,
-      "confidence": 0.583
+      "confidence": 0.468
     },
     {
       "condition": "cover",
@@ -554,7 +558,7 @@
       "refused": true,
       "reason": "too_dark",
       "measuredBpm": null,
-      "confidence": 0.456
+      "confidence": 0.546
     },
     {
       "condition": "cover",
@@ -564,7 +568,7 @@
       "refused": true,
       "reason": "too_dark",
       "measuredBpm": null,
-      "confidence": 0.353
+      "confidence": 0.461
     },
     {
       "condition": "cover",
@@ -574,7 +578,7 @@
       "refused": true,
       "reason": "too_dark",
       "measuredBpm": null,
-      "confidence": 0.535
+      "confidence": 0.301
     },
     {
       "condition": "cover",
@@ -584,7 +588,7 @@
       "refused": true,
       "reason": "too_dark",
       "measuredBpm": null,
-      "confidence": 0.645
+      "confidence": 0.303
     },
     {
       "condition": "rollover",
@@ -594,7 +598,7 @@
       "refused": true,
       "reason": "baby_moved",
       "measuredBpm": null,
-      "confidence": 0.75
+      "confidence": 0.458
     },
     {
       "condition": "rollover",
@@ -604,7 +608,7 @@
       "refused": true,
       "reason": "baby_moved",
       "measuredBpm": null,
-      "confidence": 0.75
+      "confidence": 0.34
     },
     {
       "condition": "rollover",
@@ -614,7 +618,7 @@
       "refused": true,
       "reason": "baby_moved",
       "measuredBpm": null,
-      "confidence": 0.75
+      "confidence": 0.641
     },
     {
       "condition": "rollover",
@@ -624,7 +628,7 @@
       "refused": true,
       "reason": "baby_moved",
       "measuredBpm": null,
-      "confidence": 0.75
+      "confidence": 0.422
     },
     {
       "condition": "rollover",
@@ -634,7 +638,7 @@
       "refused": true,
       "reason": "baby_moved",
       "measuredBpm": null,
-      "confidence": 0.75
+      "confidence": 0.494
     },
     {
       "condition": "apnea",
@@ -644,7 +648,7 @@
       "refused": true,
       "reason": "no_clear_breathing",
       "measuredBpm": null,
-      "confidence": 0.596
+      "confidence": 0.307
     },
     {
       "condition": "apnea",
@@ -654,7 +658,7 @@
       "refused": true,
       "reason": "no_clear_breathing",
       "measuredBpm": null,
-      "confidence": 0.75
+      "confidence": 0.206
     },
     {
       "condition": "apnea",
@@ -664,7 +668,7 @@
       "refused": true,
       "reason": "no_clear_breathing",
       "measuredBpm": null,
-      "confidence": 0.535
+      "confidence": 0.378
     },
     {
       "condition": "apnea",
@@ -674,7 +678,7 @@
       "refused": true,
       "reason": "no_clear_breathing",
       "measuredBpm": null,
-      "confidence": 0.637
+      "confidence": 0.468
     },
     {
       "condition": "apnea",
@@ -684,7 +688,7 @@
       "refused": true,
       "reason": "no_clear_breathing",
       "measuredBpm": null,
-      "confidence": 0.582
+      "confidence": 0.256
     }
   ],
   "runs": [
@@ -698,13 +702,13 @@
       "measuredBpm": 20,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.998,
-      "methodDiff": 0.02,
-      "bandConcentration": 0.934,
-      "phaseCoherence": 0.992,
-      "freqRate": 20.03,
-      "timeRate": 20.05,
-      "analyzeMs": 86.85
+      "confidence": 0.997,
+      "methodDiff": 0.05,
+      "bandConcentration": 0.9883,
+      "phaseCoherence": 0.997,
+      "freqRate": 20,
+      "timeRate": 19.95,
+      "analyzeMs": 51.66
     },
     {
       "condition": "bright",
@@ -716,13 +720,13 @@
       "measuredBpm": 20,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.998,
-      "methodDiff": 0.02,
-      "bandConcentration": 0.9334,
-      "phaseCoherence": 0.994,
-      "freqRate": 20.02,
-      "timeRate": 20,
-      "analyzeMs": 38.63
+      "confidence": 0.997,
+      "methodDiff": 0.06,
+      "bandConcentration": 0.9881,
+      "phaseCoherence": 0.996,
+      "freqRate": 20.01,
+      "timeRate": 19.95,
+      "analyzeMs": 27.98
     },
     {
       "condition": "bright",
@@ -734,13 +738,13 @@
       "measuredBpm": 20,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.998,
-      "methodDiff": 0.03,
-      "bandConcentration": 0.9399,
-      "phaseCoherence": 0.947,
-      "freqRate": 20.03,
-      "timeRate": 20,
-      "analyzeMs": 40.29
+      "confidence": 0.997,
+      "methodDiff": 0.05,
+      "bandConcentration": 0.9882,
+      "phaseCoherence": 0.995,
+      "freqRate": 20,
+      "timeRate": 19.95,
+      "analyzeMs": 26.3
     },
     {
       "condition": "bright",
@@ -752,13 +756,13 @@
       "measuredBpm": 20,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.999,
-      "methodDiff": 0.02,
-      "bandConcentration": 0.9319,
-      "phaseCoherence": 0.927,
-      "freqRate": 20.02,
+      "confidence": 1,
+      "methodDiff": 0,
+      "bandConcentration": 0.9882,
+      "phaseCoherence": 0.996,
+      "freqRate": 20,
       "timeRate": 20,
-      "analyzeMs": 38.49
+      "analyzeMs": 23.29
     },
     {
       "condition": "bright",
@@ -770,13 +774,13 @@
       "measuredBpm": 20,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.999,
-      "methodDiff": 0.02,
-      "bandConcentration": 0.9332,
-      "phaseCoherence": 0.992,
-      "freqRate": 20.02,
-      "timeRate": 20,
-      "analyzeMs": 33.53
+      "confidence": 0.997,
+      "methodDiff": 0.05,
+      "bandConcentration": 0.9877,
+      "phaseCoherence": 0.997,
+      "freqRate": 20,
+      "timeRate": 19.95,
+      "analyzeMs": 24.94
     },
     {
       "condition": "bright",
@@ -790,11 +794,11 @@
       "reason": null,
       "confidence": 0.996,
       "methodDiff": 0.07,
-      "bandConcentration": 0.9858,
-      "phaseCoherence": 0.959,
-      "freqRate": 30,
-      "timeRate": 30.07,
-      "analyzeMs": 36.21
+      "bandConcentration": 0.9808,
+      "phaseCoherence": 0.996,
+      "freqRate": 29.99,
+      "timeRate": 29.93,
+      "analyzeMs": 19.39
     },
     {
       "condition": "bright",
@@ -806,13 +810,13 @@
       "measuredBpm": 30,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.999,
-      "methodDiff": 0.01,
-      "bandConcentration": 0.9858,
-      "phaseCoherence": 0.993,
-      "freqRate": 30.01,
-      "timeRate": 30,
-      "analyzeMs": 31.55
+      "confidence": 0.995,
+      "methodDiff": 0.07,
+      "bandConcentration": 0.9803,
+      "phaseCoherence": 0.997,
+      "freqRate": 30,
+      "timeRate": 29.93,
+      "analyzeMs": 18.79
     },
     {
       "condition": "bright",
@@ -824,13 +828,13 @@
       "measuredBpm": 30,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 1,
-      "methodDiff": 0,
-      "bandConcentration": 0.9847,
-      "phaseCoherence": 0.983,
+      "confidence": 0.995,
+      "methodDiff": 0.07,
+      "bandConcentration": 0.9798,
+      "phaseCoherence": 0.995,
       "freqRate": 30,
-      "timeRate": 30,
-      "analyzeMs": 31.45
+      "timeRate": 29.93,
+      "analyzeMs": 33.02
     },
     {
       "condition": "bright",
@@ -842,13 +846,13 @@
       "measuredBpm": 30,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.999,
-      "methodDiff": 0.01,
-      "bandConcentration": 0.9836,
-      "phaseCoherence": 0.993,
+      "confidence": 0.995,
+      "methodDiff": 0.08,
+      "bandConcentration": 0.9794,
+      "phaseCoherence": 0.995,
       "freqRate": 30.01,
-      "timeRate": 30,
-      "analyzeMs": 37.7
+      "timeRate": 29.93,
+      "analyzeMs": 17.84
     },
     {
       "condition": "bright",
@@ -861,12 +865,12 @@
       "errorBpm": 0,
       "reason": null,
       "confidence": 1,
-      "methodDiff": 0.01,
-      "bandConcentration": 0.9849,
-      "phaseCoherence": 0.984,
-      "freqRate": 30.01,
+      "methodDiff": 0,
+      "bandConcentration": 0.9804,
+      "phaseCoherence": 0.996,
+      "freqRate": 30,
       "timeRate": 30,
-      "analyzeMs": 38.04
+      "analyzeMs": 18.22
     },
     {
       "condition": "bright",
@@ -878,13 +882,13 @@
       "measuredBpm": 40,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.998,
-      "methodDiff": 0.02,
-      "bandConcentration": 0.9913,
-      "phaseCoherence": 0.996,
-      "freqRate": 39.98,
-      "timeRate": 39.95,
-      "analyzeMs": 41.31
+      "confidence": 0.997,
+      "methodDiff": 0.05,
+      "bandConcentration": 0.9779,
+      "phaseCoherence": 0.998,
+      "freqRate": 40,
+      "timeRate": 40.05,
+      "analyzeMs": 18
     },
     {
       "condition": "bright",
@@ -896,13 +900,13 @@
       "measuredBpm": 40,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.996,
-      "methodDiff": 0.06,
-      "bandConcentration": 0.9918,
-      "phaseCoherence": 0.983,
-      "freqRate": 39.99,
+      "confidence": 0.997,
+      "methodDiff": 0.04,
+      "bandConcentration": 0.9781,
+      "phaseCoherence": 0.995,
+      "freqRate": 40.01,
       "timeRate": 40.05,
-      "analyzeMs": 34.1
+      "analyzeMs": 17.72
     },
     {
       "condition": "bright",
@@ -914,13 +918,13 @@
       "measuredBpm": 40,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.996,
-      "methodDiff": 0.06,
-      "bandConcentration": 0.9914,
-      "phaseCoherence": 0.988,
-      "freqRate": 39.98,
+      "confidence": 0.997,
+      "methodDiff": 0.04,
+      "bandConcentration": 0.9781,
+      "phaseCoherence": 0.995,
+      "freqRate": 40,
       "timeRate": 40.05,
-      "analyzeMs": 33.27
+      "analyzeMs": 17.59
     },
     {
       "condition": "bright",
@@ -932,13 +936,13 @@
       "measuredBpm": 40,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.996,
-      "methodDiff": 0.07,
-      "bandConcentration": 0.9917,
-      "phaseCoherence": 0.993,
-      "freqRate": 39.98,
+      "confidence": 0.997,
+      "methodDiff": 0.05,
+      "bandConcentration": 0.9787,
+      "phaseCoherence": 0.995,
+      "freqRate": 39.99,
       "timeRate": 40.05,
-      "analyzeMs": 36.68
+      "analyzeMs": 17.96
     },
     {
       "condition": "bright",
@@ -950,13 +954,13 @@
       "measuredBpm": 40,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.996,
-      "methodDiff": 0.07,
-      "bandConcentration": 0.9919,
-      "phaseCoherence": 0.937,
-      "freqRate": 39.98,
+      "confidence": 0.997,
+      "methodDiff": 0.05,
+      "bandConcentration": 0.9792,
+      "phaseCoherence": 0.997,
+      "freqRate": 40,
       "timeRate": 40.05,
-      "analyzeMs": 33.5
+      "analyzeMs": 17.62
     },
     {
       "condition": "bright",
@@ -968,13 +972,13 @@
       "measuredBpm": 50,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.999,
-      "methodDiff": 0.01,
-      "bandConcentration": 0.9999,
-      "phaseCoherence": 0.993,
-      "freqRate": 50.01,
+      "confidence": 1,
+      "methodDiff": 0,
+      "bandConcentration": 0.9998,
+      "phaseCoherence": 0.996,
+      "freqRate": 50,
       "timeRate": 50,
-      "analyzeMs": 33.8
+      "analyzeMs": 31.35
     },
     {
       "condition": "bright",
@@ -986,13 +990,13 @@
       "measuredBpm": 50,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.999,
-      "methodDiff": 0.01,
+      "confidence": 1,
+      "methodDiff": 0,
       "bandConcentration": 0.9999,
-      "phaseCoherence": 0.99,
-      "freqRate": 50.01,
+      "phaseCoherence": 0.995,
+      "freqRate": 50,
       "timeRate": 50,
-      "analyzeMs": 45.84
+      "analyzeMs": 17.42
     },
     {
       "condition": "bright",
@@ -1004,13 +1008,13 @@
       "measuredBpm": 50,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.999,
-      "methodDiff": 0.01,
+      "confidence": 1,
+      "methodDiff": 0,
       "bandConcentration": 0.9999,
-      "phaseCoherence": 0.995,
-      "freqRate": 50.01,
+      "phaseCoherence": 0.996,
+      "freqRate": 50,
       "timeRate": 50,
-      "analyzeMs": 37.43
+      "analyzeMs": 17.08
     },
     {
       "condition": "bright",
@@ -1023,12 +1027,12 @@
       "errorBpm": 0,
       "reason": null,
       "confidence": 1,
-      "methodDiff": 0.01,
-      "bandConcentration": 0.9998,
-      "phaseCoherence": 0.994,
-      "freqRate": 50.01,
+      "methodDiff": 0,
+      "bandConcentration": 0.9999,
+      "phaseCoherence": 0.996,
+      "freqRate": 50,
       "timeRate": 50,
-      "analyzeMs": 27.58
+      "analyzeMs": 17.69
     },
     {
       "condition": "bright",
@@ -1040,13 +1044,13 @@
       "measuredBpm": 50,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.999,
-      "methodDiff": 0.01,
+      "confidence": 1,
+      "methodDiff": 0,
       "bandConcentration": 0.9999,
-      "phaseCoherence": 0.994,
-      "freqRate": 50.01,
+      "phaseCoherence": 0.996,
+      "freqRate": 50,
       "timeRate": 50,
-      "analyzeMs": 36.77
+      "analyzeMs": 21.42
     },
     {
       "condition": "bright",
@@ -1058,13 +1062,13 @@
       "measuredBpm": 60,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.991,
-      "methodDiff": 0.15,
+      "confidence": 1,
+      "methodDiff": 0,
       "bandConcentration": 0.9998,
-      "phaseCoherence": 0.992,
-      "freqRate": 60.01,
-      "timeRate": 59.86,
-      "analyzeMs": 51.25
+      "phaseCoherence": 0.994,
+      "freqRate": 60,
+      "timeRate": 60,
+      "analyzeMs": 17.79
     },
     {
       "condition": "bright",
@@ -1076,13 +1080,13 @@
       "measuredBpm": 60,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.999,
-      "methodDiff": 0.01,
-      "bandConcentration": 0.9997,
-      "phaseCoherence": 0.985,
-      "freqRate": 60.01,
+      "confidence": 1,
+      "methodDiff": 0,
+      "bandConcentration": 0.9998,
+      "phaseCoherence": 0.997,
+      "freqRate": 60,
       "timeRate": 60,
-      "analyzeMs": 34.14
+      "analyzeMs": 17.29
     },
     {
       "condition": "bright",
@@ -1094,13 +1098,13 @@
       "measuredBpm": 60,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.991,
-      "methodDiff": 0.15,
+      "confidence": 1,
+      "methodDiff": 0,
       "bandConcentration": 0.9998,
-      "phaseCoherence": 0.995,
-      "freqRate": 60.01,
-      "timeRate": 59.86,
-      "analyzeMs": 39.21
+      "phaseCoherence": 0.996,
+      "freqRate": 60,
+      "timeRate": 60,
+      "analyzeMs": 18.02
     },
     {
       "condition": "bright",
@@ -1112,13 +1116,13 @@
       "measuredBpm": 60,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.99,
-      "methodDiff": 0.15,
-      "bandConcentration": 0.9996,
-      "phaseCoherence": 0.991,
-      "freqRate": 60.02,
-      "timeRate": 59.86,
-      "analyzeMs": 28.61
+      "confidence": 1,
+      "methodDiff": 0,
+      "bandConcentration": 0.9998,
+      "phaseCoherence": 0.997,
+      "freqRate": 60,
+      "timeRate": 60,
+      "analyzeMs": 16.87
     },
     {
       "condition": "bright",
@@ -1130,13 +1134,13 @@
       "measuredBpm": 60,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.99,
-      "methodDiff": 0.15,
-      "bandConcentration": 0.9998,
+      "confidence": 1,
+      "methodDiff": 0,
+      "bandConcentration": 0.9999,
       "phaseCoherence": 0.995,
-      "freqRate": 60.02,
-      "timeRate": 59.86,
-      "analyzeMs": 23.88
+      "freqRate": 60,
+      "timeRate": 60,
+      "analyzeMs": 31.34
     },
     {
       "condition": "dim",
@@ -1148,13 +1152,13 @@
       "measuredBpm": 20,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.998,
-      "methodDiff": 0.03,
-      "bandConcentration": 0.9389,
-      "phaseCoherence": 0.993,
-      "freqRate": 20.02,
+      "confidence": 0.996,
+      "methodDiff": 0.06,
+      "bandConcentration": 0.9881,
+      "phaseCoherence": 0.996,
+      "freqRate": 19.99,
       "timeRate": 20.05,
-      "analyzeMs": 26.75
+      "analyzeMs": 16.47
     },
     {
       "condition": "dim",
@@ -1166,13 +1170,13 @@
       "measuredBpm": 20,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.994,
-      "methodDiff": 0.09,
-      "bandConcentration": 0.9438,
-      "phaseCoherence": 0.984,
-      "freqRate": 20.04,
-      "timeRate": 19.95,
-      "analyzeMs": 33.63
+      "confidence": 0.998,
+      "methodDiff": 0.03,
+      "bandConcentration": 0.9888,
+      "phaseCoherence": 0.995,
+      "freqRate": 20.02,
+      "timeRate": 20.05,
+      "analyzeMs": 29.08
     },
     {
       "condition": "dim",
@@ -1184,13 +1188,13 @@
       "measuredBpm": 20,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.995,
-      "methodDiff": 0.08,
-      "bandConcentration": 0.9357,
-      "phaseCoherence": 0.992,
-      "freqRate": 20.03,
-      "timeRate": 19.95,
-      "analyzeMs": 29.28
+      "confidence": 1,
+      "methodDiff": 0.01,
+      "bandConcentration": 0.9882,
+      "phaseCoherence": 0.996,
+      "freqRate": 20.01,
+      "timeRate": 20,
+      "analyzeMs": 20.13
     },
     {
       "condition": "dim",
@@ -1202,13 +1206,13 @@
       "measuredBpm": 20,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.999,
-      "methodDiff": 0.01,
-      "bandConcentration": 0.9374,
-      "phaseCoherence": 0.99,
-      "freqRate": 20.04,
-      "timeRate": 20.05,
-      "analyzeMs": 26.03
+      "confidence": 0.996,
+      "methodDiff": 0.06,
+      "bandConcentration": 0.9872,
+      "phaseCoherence": 0.997,
+      "freqRate": 20.01,
+      "timeRate": 19.95,
+      "analyzeMs": 21.8
     },
     {
       "condition": "dim",
@@ -1220,13 +1224,13 @@
       "measuredBpm": 20,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.998,
-      "methodDiff": 0.03,
-      "bandConcentration": 0.9329,
-      "phaseCoherence": 0.985,
-      "freqRate": 20.03,
+      "confidence": 1,
+      "methodDiff": 0,
+      "bandConcentration": 0.989,
+      "phaseCoherence": 0.995,
+      "freqRate": 20,
       "timeRate": 20,
-      "analyzeMs": 25.97
+      "analyzeMs": 18.72
     },
     {
       "condition": "dim",
@@ -1238,13 +1242,13 @@
       "measuredBpm": 30,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 1,
-      "methodDiff": 0.01,
-      "bandConcentration": 0.9822,
-      "phaseCoherence": 0.994,
-      "freqRate": 30.01,
-      "timeRate": 30,
-      "analyzeMs": 42.66
+      "confidence": 0.996,
+      "methodDiff": 0.07,
+      "bandConcentration": 0.9781,
+      "phaseCoherence": 0.997,
+      "freqRate": 30,
+      "timeRate": 29.93,
+      "analyzeMs": 20.2
     },
     {
       "condition": "dim",
@@ -1256,13 +1260,13 @@
       "measuredBpm": 30,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.999,
-      "methodDiff": 0.02,
-      "bandConcentration": 0.9844,
-      "phaseCoherence": 0.993,
-      "freqRate": 30.02,
+      "confidence": 1,
+      "methodDiff": 0,
+      "bandConcentration": 0.9795,
+      "phaseCoherence": 0.997,
+      "freqRate": 30,
       "timeRate": 30,
-      "analyzeMs": 29.4
+      "analyzeMs": 17.4
     },
     {
       "condition": "dim",
@@ -1274,13 +1278,13 @@
       "measuredBpm": 30,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.999,
-      "methodDiff": 0.01,
-      "bandConcentration": 0.9814,
-      "phaseCoherence": 0.978,
-      "freqRate": 30.01,
-      "timeRate": 30,
-      "analyzeMs": 26.95
+      "confidence": 0.992,
+      "methodDiff": 0.14,
+      "bandConcentration": 0.9774,
+      "phaseCoherence": 0.995,
+      "freqRate": 29.99,
+      "timeRate": 29.86,
+      "analyzeMs": 19.66
     },
     {
       "condition": "dim",
@@ -1292,13 +1296,13 @@
       "measuredBpm": 30,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 1,
-      "methodDiff": 0.01,
-      "bandConcentration": 0.9831,
-      "phaseCoherence": 0.984,
-      "freqRate": 30.01,
-      "timeRate": 30,
-      "analyzeMs": 25.54
+      "confidence": 0.991,
+      "methodDiff": 0.14,
+      "bandConcentration": 0.978,
+      "phaseCoherence": 0.994,
+      "freqRate": 30,
+      "timeRate": 29.86,
+      "analyzeMs": 21.24
     },
     {
       "condition": "dim",
@@ -1310,13 +1314,13 @@
       "measuredBpm": 30,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.999,
-      "methodDiff": 0.01,
-      "bandConcentration": 0.9843,
-      "phaseCoherence": 0.993,
+      "confidence": 0.995,
+      "methodDiff": 0.08,
+      "bandConcentration": 0.9796,
+      "phaseCoherence": 0.995,
       "freqRate": 30.01,
-      "timeRate": 30,
-      "analyzeMs": 28.63
+      "timeRate": 29.93,
+      "analyzeMs": 17.65
     },
     {
       "condition": "dim",
@@ -1328,13 +1332,13 @@
       "measuredBpm": 40,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.996,
-      "methodDiff": 0.07,
-      "bandConcentration": 0.992,
-      "phaseCoherence": 0.988,
-      "freqRate": 39.98,
+      "confidence": 0.997,
+      "methodDiff": 0.05,
+      "bandConcentration": 0.9782,
+      "phaseCoherence": 0.995,
+      "freqRate": 39.99,
       "timeRate": 40.05,
-      "analyzeMs": 33.7
+      "analyzeMs": 17.08
     },
     {
       "condition": "dim",
@@ -1346,13 +1350,13 @@
       "measuredBpm": 40,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.996,
-      "methodDiff": 0.06,
-      "bandConcentration": 0.9916,
-      "phaseCoherence": 0.993,
-      "freqRate": 39.98,
+      "confidence": 0.998,
+      "methodDiff": 0.04,
+      "bandConcentration": 0.9768,
+      "phaseCoherence": 0.994,
+      "freqRate": 40.01,
       "timeRate": 40.05,
-      "analyzeMs": 25.9
+      "analyzeMs": 17.79
     },
     {
       "condition": "dim",
@@ -1364,13 +1368,13 @@
       "measuredBpm": 40,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.999,
-      "methodDiff": 0.01,
-      "bandConcentration": 0.9926,
-      "phaseCoherence": 0.987,
-      "freqRate": 39.96,
-      "timeRate": 39.95,
-      "analyzeMs": 34.72
+      "confidence": 0.996,
+      "methodDiff": 0.06,
+      "bandConcentration": 0.9786,
+      "phaseCoherence": 0.996,
+      "freqRate": 39.99,
+      "timeRate": 40.05,
+      "analyzeMs": 16.76
     },
     {
       "condition": "dim",
@@ -1383,12 +1387,12 @@
       "errorBpm": 0,
       "reason": null,
       "confidence": 0.996,
-      "methodDiff": 0.07,
-      "bandConcentration": 0.9921,
-      "phaseCoherence": 0.975,
-      "freqRate": 39.98,
+      "methodDiff": 0.06,
+      "bandConcentration": 0.9798,
+      "phaseCoherence": 0.994,
+      "freqRate": 39.99,
       "timeRate": 40.05,
-      "analyzeMs": 24.27
+      "analyzeMs": 17.62
     },
     {
       "condition": "dim",
@@ -1400,13 +1404,13 @@
       "measuredBpm": 40,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.996,
-      "methodDiff": 0.07,
-      "bandConcentration": 0.9903,
-      "phaseCoherence": 0.988,
-      "freqRate": 39.98,
+      "confidence": 0.997,
+      "methodDiff": 0.04,
+      "bandConcentration": 0.9764,
+      "phaseCoherence": 0.996,
+      "freqRate": 40,
       "timeRate": 40.05,
-      "analyzeMs": 27.26
+      "analyzeMs": 17.38
     },
     {
       "condition": "dim",
@@ -1418,13 +1422,13 @@
       "measuredBpm": 50,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 1,
-      "methodDiff": 0,
-      "bandConcentration": 0.9993,
-      "phaseCoherence": 0.984,
-      "freqRate": 50,
+      "confidence": 0.999,
+      "methodDiff": 0.01,
+      "bandConcentration": 0.9995,
+      "phaseCoherence": 0.996,
+      "freqRate": 49.99,
       "timeRate": 50,
-      "analyzeMs": 24.99
+      "analyzeMs": 18.23
     },
     {
       "condition": "dim",
@@ -1436,13 +1440,13 @@
       "measuredBpm": 50,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.999,
-      "methodDiff": 0.01,
+      "confidence": 1,
+      "methodDiff": 0,
       "bandConcentration": 0.9996,
-      "phaseCoherence": 0.984,
-      "freqRate": 50.01,
+      "phaseCoherence": 0.995,
+      "freqRate": 50,
       "timeRate": 50,
-      "analyzeMs": 27.22
+      "analyzeMs": 18.16
     },
     {
       "condition": "dim",
@@ -1454,13 +1458,13 @@
       "measuredBpm": 50,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.999,
+      "confidence": 1,
       "methodDiff": 0.01,
-      "bandConcentration": 0.9992,
-      "phaseCoherence": 0.984,
-      "freqRate": 50.01,
+      "bandConcentration": 0.9995,
+      "phaseCoherence": 0.996,
+      "freqRate": 49.99,
       "timeRate": 50,
-      "analyzeMs": 28.76
+      "analyzeMs": 31.73
     },
     {
       "condition": "dim",
@@ -1472,13 +1476,13 @@
       "measuredBpm": 50,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.999,
-      "methodDiff": 0.01,
-      "bandConcentration": 0.9995,
-      "phaseCoherence": 0.994,
-      "freqRate": 50.01,
+      "confidence": 1,
+      "methodDiff": 0,
+      "bandConcentration": 0.9993,
+      "phaseCoherence": 0.995,
+      "freqRate": 50,
       "timeRate": 50,
-      "analyzeMs": 33.09
+      "analyzeMs": 16.52
     },
     {
       "condition": "dim",
@@ -1492,11 +1496,11 @@
       "reason": null,
       "confidence": 1,
       "methodDiff": 0,
-      "bandConcentration": 0.9994,
-      "phaseCoherence": 0.987,
+      "bandConcentration": 0.9996,
+      "phaseCoherence": 0.994,
       "freqRate": 50,
       "timeRate": 50,
-      "analyzeMs": 21.24
+      "analyzeMs": 15.86
     },
     {
       "condition": "dim",
@@ -1508,13 +1512,13 @@
       "measuredBpm": 60,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.99,
-      "methodDiff": 0.16,
-      "bandConcentration": 0.9993,
-      "phaseCoherence": 0.99,
-      "freqRate": 60.02,
+      "confidence": 0.991,
+      "methodDiff": 0.14,
+      "bandConcentration": 0.9994,
+      "phaseCoherence": 0.996,
+      "freqRate": 60,
       "timeRate": 59.86,
-      "analyzeMs": 25.97
+      "analyzeMs": 17.09
     },
     {
       "condition": "dim",
@@ -1526,13 +1530,13 @@
       "measuredBpm": 60,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.991,
-      "methodDiff": 0.14,
-      "bandConcentration": 0.999,
-      "phaseCoherence": 0.992,
-      "freqRate": 60.01,
-      "timeRate": 59.86,
-      "analyzeMs": 27.83
+      "confidence": 1,
+      "methodDiff": 0,
+      "bandConcentration": 0.9994,
+      "phaseCoherence": 0.996,
+      "freqRate": 60,
+      "timeRate": 60,
+      "analyzeMs": 17.63
     },
     {
       "condition": "dim",
@@ -1544,13 +1548,13 @@
       "measuredBpm": 60,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.991,
-      "methodDiff": 0.15,
-      "bandConcentration": 0.9989,
-      "phaseCoherence": 0.989,
-      "freqRate": 60.01,
-      "timeRate": 59.86,
-      "analyzeMs": 30.62
+      "confidence": 1,
+      "methodDiff": 0,
+      "bandConcentration": 0.9994,
+      "phaseCoherence": 0.994,
+      "freqRate": 60,
+      "timeRate": 60,
+      "analyzeMs": 17.59
     },
     {
       "condition": "dim",
@@ -1563,12 +1567,12 @@
       "errorBpm": 0,
       "reason": null,
       "confidence": 1,
-      "methodDiff": 0,
-      "bandConcentration": 0.9991,
-      "phaseCoherence": 0.985,
-      "freqRate": 60,
+      "methodDiff": 0.01,
+      "bandConcentration": 0.9995,
+      "phaseCoherence": 0.995,
+      "freqRate": 59.99,
       "timeRate": 60,
-      "analyzeMs": 31.59
+      "analyzeMs": 29.63
     },
     {
       "condition": "dim",
@@ -1580,13 +1584,13 @@
       "measuredBpm": 60,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.99,
-      "methodDiff": 0.16,
-      "bandConcentration": 0.9994,
-      "phaseCoherence": 0.991,
-      "freqRate": 60.02,
-      "timeRate": 59.86,
-      "analyzeMs": 23.3
+      "confidence": 1,
+      "methodDiff": 0,
+      "bandConcentration": 0.9993,
+      "phaseCoherence": 0.996,
+      "freqRate": 60,
+      "timeRate": 60,
+      "analyzeMs": 16.34
     },
     {
       "condition": "razai",
@@ -1598,13 +1602,13 @@
       "measuredBpm": 20,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.998,
-      "methodDiff": 0.02,
-      "bandConcentration": 0.9326,
-      "phaseCoherence": 0.982,
-      "freqRate": 20.03,
-      "timeRate": 20.05,
-      "analyzeMs": 31.51
+      "confidence": 1,
+      "methodDiff": 0.01,
+      "bandConcentration": 0.9871,
+      "phaseCoherence": 0.996,
+      "freqRate": 19.99,
+      "timeRate": 20,
+      "analyzeMs": 17.42
     },
     {
       "condition": "razai",
@@ -1616,13 +1620,13 @@
       "measuredBpm": 20,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.998,
-      "methodDiff": 0.03,
-      "bandConcentration": 0.9396,
-      "phaseCoherence": 0.981,
-      "freqRate": 20.03,
-      "timeRate": 20,
-      "analyzeMs": 31.4
+      "confidence": 0.997,
+      "methodDiff": 0.04,
+      "bandConcentration": 0.9869,
+      "phaseCoherence": 0.994,
+      "freqRate": 19.99,
+      "timeRate": 19.95,
+      "analyzeMs": 18.76
     },
     {
       "condition": "razai",
@@ -1634,13 +1638,13 @@
       "measuredBpm": 20,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.997,
-      "methodDiff": 0.05,
-      "bandConcentration": 0.9185,
-      "phaseCoherence": 0.985,
-      "freqRate": 20.05,
-      "timeRate": 20,
-      "analyzeMs": 24.88
+      "confidence": 0.993,
+      "methodDiff": 0.11,
+      "bandConcentration": 0.9872,
+      "phaseCoherence": 0.994,
+      "freqRate": 20.01,
+      "timeRate": 19.9,
+      "analyzeMs": 17.82
     },
     {
       "condition": "razai",
@@ -1652,13 +1656,13 @@
       "measuredBpm": 20,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.997,
-      "methodDiff": 0.05,
-      "bandConcentration": 0.9184,
-      "phaseCoherence": 0.975,
-      "freqRate": 20,
+      "confidence": 0.996,
+      "methodDiff": 0.06,
+      "bandConcentration": 0.9846,
+      "phaseCoherence": 0.992,
+      "freqRate": 19.99,
       "timeRate": 20.05,
-      "analyzeMs": 34.42
+      "analyzeMs": 17.5
     },
     {
       "condition": "razai",
@@ -1670,13 +1674,13 @@
       "measuredBpm": 20,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.999,
-      "methodDiff": 0.02,
-      "bandConcentration": 0.9193,
-      "phaseCoherence": 0.986,
-      "freqRate": 20.03,
-      "timeRate": 20.05,
-      "analyzeMs": 15.25
+      "confidence": 0.997,
+      "methodDiff": 0.05,
+      "bandConcentration": 0.9861,
+      "phaseCoherence": 0.994,
+      "freqRate": 20,
+      "timeRate": 19.95,
+      "analyzeMs": 33.48
     },
     {
       "condition": "razai",
@@ -1688,13 +1692,13 @@
       "measuredBpm": 30,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.996,
-      "methodDiff": 0.07,
-      "bandConcentration": 0.9823,
-      "phaseCoherence": 0.994,
-      "freqRate": 30,
-      "timeRate": 30.07,
-      "analyzeMs": 23.62
+      "confidence": 0.999,
+      "methodDiff": 0.01,
+      "bandConcentration": 0.9776,
+      "phaseCoherence": 0.995,
+      "freqRate": 29.99,
+      "timeRate": 30,
+      "analyzeMs": 16.82
     },
     {
       "condition": "razai",
@@ -1706,13 +1710,13 @@
       "measuredBpm": 30,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.999,
-      "methodDiff": 0.01,
-      "bandConcentration": 0.9824,
-      "phaseCoherence": 0.99,
-      "freqRate": 30.01,
-      "timeRate": 30,
-      "analyzeMs": 26.02
+      "confidence": 0.996,
+      "methodDiff": 0.06,
+      "bandConcentration": 0.9788,
+      "phaseCoherence": 0.994,
+      "freqRate": 29.99,
+      "timeRate": 29.93,
+      "analyzeMs": 17.05
     },
     {
       "condition": "razai",
@@ -1724,13 +1728,13 @@
       "measuredBpm": 30,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.999,
-      "methodDiff": 0.01,
-      "bandConcentration": 0.9825,
-      "phaseCoherence": 0.991,
-      "freqRate": 30.01,
-      "timeRate": 30,
-      "analyzeMs": 24.53
+      "confidence": 0.992,
+      "methodDiff": 0.14,
+      "bandConcentration": 0.9766,
+      "phaseCoherence": 0.995,
+      "freqRate": 29.99,
+      "timeRate": 29.86,
+      "analyzeMs": 17.27
     },
     {
       "condition": "razai",
@@ -1742,13 +1746,13 @@
       "measuredBpm": 30,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.997,
-      "methodDiff": 0.04,
-      "bandConcentration": 0.9778,
-      "phaseCoherence": 0.991,
-      "freqRate": 30.03,
+      "confidence": 0.996,
+      "methodDiff": 0.06,
+      "bandConcentration": 0.9707,
+      "phaseCoherence": 0.995,
+      "freqRate": 30.01,
       "timeRate": 30.07,
-      "analyzeMs": 30.49
+      "analyzeMs": 18.71
     },
     {
       "condition": "razai",
@@ -1760,13 +1764,13 @@
       "measuredBpm": 30,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.997,
-      "methodDiff": 0.05,
-      "bandConcentration": 0.9831,
-      "phaseCoherence": 0.994,
-      "freqRate": 30.02,
-      "timeRate": 30.07,
-      "analyzeMs": 14.88
+      "confidence": 0.994,
+      "methodDiff": 0.1,
+      "bandConcentration": 0.9794,
+      "phaseCoherence": 0.996,
+      "freqRate": 30.03,
+      "timeRate": 29.93,
+      "analyzeMs": 17.82
     },
     {
       "condition": "razai",
@@ -1778,13 +1782,13 @@
       "measuredBpm": 40,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.997,
-      "methodDiff": 0.05,
-      "bandConcentration": 0.9899,
-      "phaseCoherence": 0.992,
-      "freqRate": 40,
+      "confidence": 0.998,
+      "methodDiff": 0.03,
+      "bandConcentration": 0.9738,
+      "phaseCoherence": 0.995,
+      "freqRate": 40.01,
       "timeRate": 40.05,
-      "analyzeMs": 16.57
+      "analyzeMs": 33.43
     },
     {
       "condition": "razai",
@@ -1796,13 +1800,13 @@
       "measuredBpm": 40,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.996,
-      "methodDiff": 0.06,
-      "bandConcentration": 0.9894,
-      "phaseCoherence": 0.988,
-      "freqRate": 39.99,
+      "confidence": 0.997,
+      "methodDiff": 0.05,
+      "bandConcentration": 0.9817,
+      "phaseCoherence": 0.995,
+      "freqRate": 40,
       "timeRate": 40.05,
-      "analyzeMs": 22.13
+      "analyzeMs": 17.32
     },
     {
       "condition": "razai",
@@ -1814,13 +1818,13 @@
       "measuredBpm": 40,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.996,
-      "methodDiff": 0.06,
-      "bandConcentration": 0.99,
-      "phaseCoherence": 0.988,
-      "freqRate": 39.99,
+      "confidence": 0.998,
+      "methodDiff": 0.04,
+      "bandConcentration": 0.9735,
+      "phaseCoherence": 0.995,
+      "freqRate": 40.01,
       "timeRate": 40.05,
-      "analyzeMs": 24.42
+      "analyzeMs": 17.47
     },
     {
       "condition": "razai",
@@ -1833,12 +1837,12 @@
       "errorBpm": 0,
       "reason": null,
       "confidence": 0.996,
-      "methodDiff": 0.07,
-      "bandConcentration": 0.9888,
-      "phaseCoherence": 0.99,
+      "methodDiff": 0.06,
+      "bandConcentration": 0.9756,
+      "phaseCoherence": 0.995,
       "freqRate": 39.98,
       "timeRate": 40.05,
-      "analyzeMs": 26.34
+      "analyzeMs": 17.38
     },
     {
       "condition": "razai",
@@ -1850,13 +1854,13 @@
       "measuredBpm": 40,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.996,
-      "methodDiff": 0.06,
-      "bandConcentration": 0.9903,
-      "phaseCoherence": 0.991,
-      "freqRate": 39.98,
+      "confidence": 0.998,
+      "methodDiff": 0.04,
+      "bandConcentration": 0.9767,
+      "phaseCoherence": 0.994,
+      "freqRate": 40.01,
       "timeRate": 40.05,
-      "analyzeMs": 17.71
+      "analyzeMs": 17.44
     },
     {
       "condition": "razai",
@@ -1868,13 +1872,13 @@
       "measuredBpm": 50,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.999,
-      "methodDiff": 0.01,
+      "confidence": 1,
+      "methodDiff": 0,
       "bandConcentration": 0.9984,
-      "phaseCoherence": 0.986,
-      "freqRate": 50.01,
+      "phaseCoherence": 0.994,
+      "freqRate": 50,
       "timeRate": 50,
-      "analyzeMs": 22.1
+      "analyzeMs": 17.3
     },
     {
       "condition": "razai",
@@ -1886,13 +1890,13 @@
       "measuredBpm": 50,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.999,
-      "methodDiff": 0.02,
-      "bandConcentration": 0.9975,
-      "phaseCoherence": 0.982,
-      "freqRate": 50.02,
+      "confidence": 1,
+      "methodDiff": 0,
+      "bandConcentration": 0.9977,
+      "phaseCoherence": 0.994,
+      "freqRate": 50,
       "timeRate": 50,
-      "analyzeMs": 26.09
+      "analyzeMs": 30.6
     },
     {
       "condition": "razai",
@@ -1905,12 +1909,12 @@
       "errorBpm": 0,
       "reason": null,
       "confidence": 0.999,
-      "methodDiff": 0.02,
-      "bandConcentration": 0.9975,
-      "phaseCoherence": 0.987,
-      "freqRate": 50.02,
+      "methodDiff": 0.01,
+      "bandConcentration": 0.9982,
+      "phaseCoherence": 0.995,
+      "freqRate": 50.01,
       "timeRate": 50,
-      "analyzeMs": 21.7
+      "analyzeMs": 16.66
     },
     {
       "condition": "razai",
@@ -1922,13 +1926,13 @@
       "measuredBpm": 50,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.999,
-      "methodDiff": 0.01,
-      "bandConcentration": 0.997,
-      "phaseCoherence": 0.993,
-      "freqRate": 50.01,
+      "confidence": 1,
+      "methodDiff": 0,
+      "bandConcentration": 0.9972,
+      "phaseCoherence": 0.996,
+      "freqRate": 50,
       "timeRate": 50,
-      "analyzeMs": 21.75
+      "analyzeMs": 15.65
     },
     {
       "condition": "razai",
@@ -1940,13 +1944,13 @@
       "measuredBpm": 50,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 1,
-      "methodDiff": 0,
-      "bandConcentration": 0.9975,
+      "confidence": 0.999,
+      "methodDiff": 0.01,
+      "bandConcentration": 0.9982,
       "phaseCoherence": 0.994,
-      "freqRate": 50,
+      "freqRate": 49.99,
       "timeRate": 50,
-      "analyzeMs": 22.51
+      "analyzeMs": 15.61
     },
     {
       "condition": "razai",
@@ -1958,13 +1962,13 @@
       "measuredBpm": 60,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 1,
-      "methodDiff": 0,
-      "bandConcentration": 0.9965,
-      "phaseCoherence": 0.991,
-      "freqRate": 60,
+      "confidence": 0.999,
+      "methodDiff": 0.02,
+      "bandConcentration": 0.9975,
+      "phaseCoherence": 0.995,
+      "freqRate": 59.98,
       "timeRate": 60,
-      "analyzeMs": 16.69
+      "analyzeMs": 17.09
     },
     {
       "condition": "razai",
@@ -1976,13 +1980,13 @@
       "measuredBpm": 60,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.992,
-      "methodDiff": 0.13,
-      "bandConcentration": 0.9967,
+      "confidence": 0.999,
+      "methodDiff": 0.01,
+      "bandConcentration": 0.9971,
       "phaseCoherence": 0.996,
       "freqRate": 59.99,
-      "timeRate": 59.86,
-      "analyzeMs": 17.21
+      "timeRate": 60,
+      "analyzeMs": 16.96
     },
     {
       "condition": "razai",
@@ -1995,12 +1999,12 @@
       "errorBpm": 0,
       "reason": null,
       "confidence": 1,
-      "methodDiff": 0.01,
-      "bandConcentration": 0.9958,
-      "phaseCoherence": 0.975,
-      "freqRate": 60.01,
+      "methodDiff": 0,
+      "bandConcentration": 0.997,
+      "phaseCoherence": 0.995,
+      "freqRate": 60,
       "timeRate": 60,
-      "analyzeMs": 15.24
+      "analyzeMs": 33.52
     },
     {
       "condition": "razai",
@@ -2012,13 +2016,13 @@
       "measuredBpm": 60,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 0.99,
-      "methodDiff": 0.15,
-      "bandConcentration": 0.9964,
-      "phaseCoherence": 0.978,
+      "confidence": 0.999,
+      "methodDiff": 0.01,
+      "bandConcentration": 0.9976,
+      "phaseCoherence": 0.995,
       "freqRate": 60.01,
-      "timeRate": 59.86,
-      "analyzeMs": 27.03
+      "timeRate": 60,
+      "analyzeMs": 15.5
     },
     {
       "condition": "razai",
@@ -2030,14 +2034,14 @@
       "measuredBpm": 60,
       "errorBpm": 0,
       "reason": null,
-      "confidence": 1,
+      "confidence": 0.999,
       "methodDiff": 0.01,
-      "bandConcentration": 0.9931,
-      "phaseCoherence": 0.993,
+      "bandConcentration": 0.9971,
+      "phaseCoherence": 0.996,
       "freqRate": 59.99,
       "timeRate": 60,
-      "analyzeMs": 17.63
+      "analyzeMs": 16.13
     }
   ],
-  "meanAnalyzeMs": 29.83
+  "meanAnalyzeMs": 20.47
 }

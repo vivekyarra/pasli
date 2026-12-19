@@ -287,5 +287,16 @@
   "about.openSource": "Offline PWA • signal processing in a Web Worker",
   "result.source.demo": "Demo signal, not a real count",
   "home.greeting": "Warm wishes this winter. Every little breath matters.",
-  "about.validate": "Validation recorder (for testers)"
+  "about.validate": "Validation recorder (for testers)",
+  "history.title": "Recent counts",
+  "history.clear": "Clear",
+  "history.perMin": "{{rate}} per minute",
+  "history.dangerSign": "Danger sign",
+  "history.level.green": "not fast",
+  "history.level.yellow": "a little fast",
+  "history.level.red": "fast",
+  "history.share": "Share with ASHA or doctor",
+  "history.copied": "Copied",
+  "history.shareTitle": "Pasli breath counts ({{age}})",
+  "refused.reason.low_frame_rate": "The camera is too slow in this light. Add light, or count by tapping."
 }

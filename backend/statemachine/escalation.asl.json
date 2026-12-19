@@ -1,0 +1,108 @@
+{
+  "Comment": "Pasli red-alert escalation: ASHA -> ANM -> Unanswered (108 + PHC)",
+  "StartAt": "NotifyASHA",
+  "States": {
+    "NotifyASHA": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke.waitForTaskToken",
+      "Parameters": {
+        "FunctionName": "${EscalationFunctionArn}",
+        "Payload": {
+          "action": "notify_asha",
+          "taskToken.$": "$$.Task.Token",
+          "alertId.$": "$.alertId",
+          "ashaId.$": "$.ashaId",
+          "familyId.$": "$.familyId",
+          "ageBand.$": "$.ageBand",
+          "escalationMode.$": "$.escalationMode"
+        }
+      },
+      "TimeoutSecondsPath": "$.ackWindowSec",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.Timeout"
+          ],
+          "ResultPath": "$.ashaTimeout",
+          "Next": "NotifyANM"
+        }
+      ],
+      "Next": "RecordAck",
+      "ResultPath": "$.ack"
+    },
+    "NotifyANM": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke.waitForTaskToken",
+      "Parameters": {
+        "FunctionName": "${EscalationFunctionArn}",
+        "Payload": {
+          "action": "notify_anm",
+          "taskToken.$": "$$.Task.Token",
+          "alertId.$": "$.alertId",
+          "ashaId.$": "$.ashaId",
+          "familyId.$": "$.familyId",
+          "ageBand.$": "$.ageBand",
+          "escalationMode.$": "$.escalationMode"
+        }
+      },
+      "TimeoutSecondsPath": "$.ackWindowSec",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.Timeout"
+          ],
+          "ResultPath": "$.anmTimeout",
+          "Next": "MarkUnanswered"
+        }
+      ],
+      "Next": "RecordAck",
+      "ResultPath": "$.ack"
+    },
+    "RecordAck": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${EscalationFunctionArn}",
+        "Payload": {
+          "action": "record_ack",
+          "alertId.$": "$.alertId",
+          "ashaId.$": "$.ashaId",
+          "familyId.$": "$.familyId",
+          "ageBand.$": "$.ageBand"
+        }
+      },
+      "Next": "ScheduleFollowUp",
+      "ResultPath": "$.recordAck"
+    },
+    "ScheduleFollowUp": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${EscalationFunctionArn}",
+        "Payload": {
+          "action": "schedule_followup",
+          "alertId.$": "$.alertId",
+          "ashaId.$": "$.ashaId",
+          "familyId.$": "$.familyId",
+          "ageBand.$": "$.ageBand"
+        }
+      },
+      "End": true,
+      "ResultPath": "$.followUp"
+    },
+    "MarkUnanswered": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${EscalationFunctionArn}",
+        "Payload": {
+          "action": "mark_unanswered",
+          "alertId.$": "$.alertId",
+          "ashaId.$": "$.ashaId"
+        }
+      },
+      "End": true,
+      "ResultPath": "$.unanswered"
+    }
+  }
+}

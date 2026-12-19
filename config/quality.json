@@ -1,0 +1,69 @@
+{
+  "version": "1.1.0",
+  "updated": "2026-12-19",
+  "capture": {
+    "fps": 15,
+    "countSeconds": 30,
+    "settleSeconds": 3,
+    "frameWidth": 160,
+    "frameHeight": 120,
+    "gridCols": 16,
+    "gridRows": 12,
+    "requestedWidth": 640,
+    "requestedHeight": 480
+  },
+  "filter": {
+    "lowHz": 0.25,
+    "highHz": 1.6,
+    "order": 4,
+    "detrendSeconds": 2.0,
+    "padSeconds": 2.0
+  },
+  "cells": {
+    "topFraction": 0.15,
+    "concentrationHalfWidthHz": 0.1
+  },
+  "quality": {
+    "phoneMoved": {
+      "accelVarianceThreshold": 1.5,
+      "windowSeconds": 0.5,
+      "totalMovedSeconds": 2.0
+    },
+    "tooDark": {
+      "meanBrightnessMin": 22
+    },
+    "babyMoved": {
+      "frameDiffThreshold": 9.0,
+      "fractionMax": 0.2,
+      "absMin": 3.0,
+      "floorFactor": 3.0,
+      "floorOffset": 1.5
+    },
+    "noClearBreathing": {
+      "bandConcentrationMin": 0.35,
+      "phaseCoherenceMin": 0.6
+    },
+    "methodsDisagree": {
+      "maxBpm": 4
+    },
+    "implausible": {
+      "minBpm": 15,
+      "maxBpm": 95
+    }
+  },
+  "tap": {
+    "minTaps": 8,
+    "minDurationSeconds": 3,
+    "maxConsistencyCv": 0.35,
+    "minBpm": 15,
+    "maxBpm": 95
+  },
+  "escalation": {
+    "demoAckSeconds": 30,
+    "productionAckSeconds": 1800,
+    "followUpDays": 3
+  },
+  "api": {
+    "maxWaveformPoints": 600
+  }
+}

@@ -1,0 +1,50 @@
+import { describe, expect, it } from 'vitest';
+import { analyzeCapture, adaptiveDiffThreshold, thresholdsFromConfig } from '../src/counter/dsp';
+import { generateSceneCapture, type SceneOptions } from '../src/counter/scene';
+import { CONFIG } from '../src/config';
+
+const TH = thresholdsFromConfig(CONFIG);
+const BRIGHT = { ampPx: 0.5, noise: 3, contrast: 14, mean: 120 };
+
+function run(o: Partial<SceneOptions> & { rateBpm: number; seed: number }) {
+  return analyzeCapture(generateSceneCapture({ ...BRIGHT, ...o }), TH);
+}
+
+describe('optical scene model — textured blanket, sub-pixel motion, sensor noise', () => {
+  it('counts a half-pixel chest movement at 24, 42 and 58 bpm', () => {
+    for (const bpm of [24, 42, 58]) {
+      const res = run({ rateBpm: bpm, seed: bpm });
+      expect(res.status, JSON.stringify(res.checks)).toBe('ok');
+      expect(Math.abs((res.rate as number) - bpm)).toBeLessThanOrEqual(1);
+    }
+  }, 60000);
+
+  it('is not fooled by whole-frame light flicker when the baby is breathing', () => {
+    // 2% brightness oscillation at 0.4 Hz would read as 24/min if it were counted.
+    const res = run({ rateBpm: 52, seed: 7, flickerAmp: 0.02, flickerHz: 0.4 });
+    expect(res.status, JSON.stringify(res.checks)).toBe('ok');
+    expect(Math.abs((res.rate as number) - 52)).toBeLessThanOrEqual(1);
+  }, 60000);
+
+  it('refuses light flicker with no breathing instead of reporting the flicker rate', () => {
+    for (const [amp, hz] of [
+      [0.02, 0.4],
+      [0.05, 0.7],
+    ]) {
+      for (const seed of [1, 2, 3]) {
+        const res = run({ rateBpm: 0, ampPx: 0, seed, flickerAmp: amp, flickerHz: hz });
+        expect(res.status, `flicker ${amp}@${hz} seed ${seed}`).toBe('refused');
+        expect(res.rate).toBeNull();
+      }
+    }
+  }, 60000);
+
+  it('does not mistake dark-room sensor noise for the baby moving', () => {
+    const cap = generateSceneCapture({ rateBpm: 30, ampPx: 0.5, noise: 8, contrast: 5, mean: 40, seed: 4 });
+    const res = analyzeCapture(cap, TH);
+    expect(res.reason).not.toBe('baby_moved');
+    // the adaptive threshold sits above the steady noise floor
+    const floor = [...cap.frameDiff].slice(1).sort((a, b) => a - b)[Math.floor(cap.frameDiff.length * 0.2)];
+    expect(adaptiveDiffThreshold(cap.frameDiff, TH.babyMoved)).toBeGreaterThan(floor * 2);
+  }, 60000);
+});

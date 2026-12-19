@@ -1,6 +1,6 @@
 # Pasli validation results
 
-_Generated 2026-12-19T06:55:44.760Z by `validation/analyse.mjs` — do not edit by hand; re-run `cd web && npm run analyse`._
+_Generated 2026-12-19T08:45:42.423Z by `validation/analyse.mjs` — do not edit by hand; re-run `cd web && npm run analyse`._
 
 > **What this is.** These runs feed deterministic **synthetic paced-breathing captures** (the adult-proxy signal model in `web/src/counter/synthetic.ts`) through the exact in-app signal processing and quality gate (`web/src/counter/dsp.ts`, thresholds in `config/quality.json`). They are **not** recordings from infants, children or sick patients. No human or infant recordings were collected for this build. Real use needs a clinical study with ethics approval.
 >
@@ -13,7 +13,7 @@ _Generated 2026-12-19T06:55:44.760Z by `validation/analyse.mjs` — do not edit 
 - **Repetitions:** 5 per rate × condition (distinct deterministic seeds) → 75 paced runs.
 - **Deliberate failures:** 4 conditions × 5 seeds (phone shaken, lens covered, rollover, no breathing / noise only) → 20 runs.
 - **Engine:** `analyzeCapture` run in Node via tsx — the same file the browser Web Worker runs. Zero LLM calls anywhere.
-- **Per-run analysis time (Node 24, desktop):** mean 29.8 ms for 30 s of 15 fps capture at 192 cells.
+- **Per-run analysis time (Node 24, desktop):** mean 20.5 ms for 30 s of 15 fps capture at 192 cells.
 
 ## Headline
 

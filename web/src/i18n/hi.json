@@ -287,5 +287,16 @@
   "about.openSource": "ऑफ़लाइन PWA • सिग्नल प्रोसेसिंग वेब वर्कर में",
   "result.source.demo": "डेमो संकेत, असली गिनती नहीं",
   "home.greeting": "सर्दियों की शुभकामनाएँ। हर नन्ही साँस मायने रखती है।",
-  "about.validate": "जाँच रिकॉर्डर (टेस्ट करने वालों के लिए)"
+  "about.validate": "जाँच रिकॉर्डर (टेस्ट करने वालों के लिए)",
+  "history.title": "हाल की गिनती",
+  "history.clear": "मिटाएँ",
+  "history.perMin": "{{rate}} प्रति मिनट",
+  "history.dangerSign": "ख़तरे का संकेत",
+  "history.level.green": "तेज़ नहीं",
+  "history.level.yellow": "थोड़ी तेज़",
+  "history.level.red": "तेज़",
+  "history.share": "आशा दीदी या डॉक्टर को भेजें",
+  "history.copied": "कॉपी हो गया",
+  "history.shareTitle": "पसली: साँस की गिनती ({{age}})",
+  "refused.reason.low_frame_rate": "इस रोशनी में कैमरा धीमा है। रोशनी बढ़ाएँ, या टैप करके गिनें।"
 }

@@ -5,13 +5,15 @@
  * intensities, this models what a camera actually sees: a textured blanket
  * (folds + weave) whose chest region shifts by a fraction of a pixel with each
  * breath, per-pixel sensor noise, 8-bit quantisation, and whole-frame brightness
- * changes from auto-exposure or a flickering lamp. Cell means and the
- * whole-frame difference are then computed exactly as capture.ts does.
+ * changes from auto-exposure or a flickering lamp. The frames then go through
+ * the same MotionExtractor the phone uses, and the whole-frame difference is
+ * computed exactly as capture.ts does.
  *
  * It is still a simulation, not a recording of a person.
  */
 import { GRID_COLS, GRID_ROWS, N_CELLS, type CaptureInput, type MotionSample } from './dsp';
 import { mulberry32 } from './synthetic';
+import { MotionExtractor } from './motion';
 
 export interface SceneOptions {
   /** breaths per minute; 0 = no breathing motion at all */
@@ -32,6 +34,10 @@ export interface SceneOptions {
   seconds?: number;
   fps?: number;
   seed?: number;
+  /** 'motion' (default) = what the phone runs; 'intensity' = the old per-cell brightness mean, kept for comparison */
+  extractor?: 'motion' | 'intensity';
+  /** internal: motion fit variant, for ablation */
+  motionMode?: 'gain' | 'plain';
 }
 
 const W = 160;
@@ -89,13 +95,19 @@ export function generateSceneCapture(o: SceneOptions): CaptureInput {
   const motion: MotionSample[] = [];
   let prev: Float32Array | null = null;
   let phase = 0;
+  const useMotion = (o.extractor ?? 'motion') === 'motion';
+  const extractor = new MotionExtractor(W, H);
+  if (o.motionMode) extractor.mode = o.motionMode;
+  // The phone runs the tracker through the 3-second settle before the count starts.
+  const warmup = useMotion ? Math.round(3 * fps) : 0;
   const cw = W / GRID_COLS;
   const ch = H / GRID_ROWS;
   const area = cw * ch;
 
-  for (let n = 0; n < nFrames; n++) {
+  for (let n = -warmup; n < nFrames; n++) {
     const t = n / fps;
-    timestamps.push(t);
+    const live = n >= 0;
+    if (live) timestamps.push(t);
     const inst = (o.rateBpm / 60) * (1 + (o.irregular ?? 0) * Math.sin(2 * Math.PI * 0.07 * t));
     phase += (2 * Math.PI * inst) / fps;
     const d = o.rateBpm > 0 ? o.ampPx * Math.sin(phase) : 0;
@@ -125,10 +137,12 @@ export function generateSceneCapture(o: SceneOptions): CaptureInput {
       diff /= gray.length;
     }
     prev = gray;
-    cells.push(c);
+    const channels = useMotion ? extractor.push(gray) : c;
+    if (!live) continue;
+    cells.push(channels);
     brightness.push(bright / (W * H));
     frameDiff.push(diff);
     motion.push({ t, mag: Math.abs(gauss()) * 0.03 });
   }
-  return { timestamps, cells, brightness, frameDiff, motion };
+  return { kind: useMotion ? 'displacement' : 'intensity', timestamps, cells, brightness, frameDiff, motion };
 }

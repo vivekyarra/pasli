@@ -37,6 +37,7 @@ export type RefusalReason =
   | 'no_clear_breathing'
   | 'methods_disagree'
   | 'implausible'
+  | 'low_frame_rate'
   | 'not_enough_data';
 
 export interface MotionSample {
@@ -46,7 +47,15 @@ export interface MotionSample {
   mag: number;
 }
 
+export type ChannelKind = 'intensity' | 'displacement';
+
 export interface CaptureInput {
+  /**
+   * What `cells` holds. 'intensity' (default): one mean brightness per cell.
+   * 'displacement': per-cell motion from motion.ts, vertical then horizontal
+   * (a multiple of N_CELLS channels; channel k belongs to cell k % N_CELLS).
+   */
+  kind?: ChannelKind;
   /** frame timestamps in seconds since count start (non-decreasing) */
   timestamps: number[];
   /** per-frame cell mean intensities, row-major, GRID_ROWS x GRID_COLS, 0..255 */
@@ -69,6 +78,8 @@ export interface Thresholds {
   concentrationHalfWidthHz: number;
   phoneMoved: { accelVarianceThreshold: number; windowSeconds: number; totalMovedSeconds: number };
   tooDark: { meanBrightnessMin: number };
+  /** refuse when fewer than this many genuinely new frames arrive per second */
+  lowFrameRate?: { minFreshFps: number };
   babyMoved: {
     frameDiffThreshold: number;
     fractionMax: number;
@@ -80,6 +91,8 @@ export interface Thresholds {
   noClearBreathing: {
     bandConcentrationMin: number;
     phaseCoherenceMin: number;
+    /** minimum |correlation| between the two independently pooled halves */
+    splitHalfMin?: number;
   };
   methodsDisagree: { maxBpm: number };
   implausible: { minBpm: number; maxBpm: number };
@@ -95,6 +108,9 @@ export interface Diagnostics {
   peakAgreement: number;
   phaseCoherence: number;
   topCellConcentration: number;
+  /** genuinely new frames per second, and the share of frames that repeated the last picture */
+  freshFps?: number;
+  staleFraction?: number;
 }
 
 export interface AnalysisResult {
@@ -106,6 +122,8 @@ export interface AnalysisResult {
   bandConcentration: number;
   peakAgreement: number;
   phaseCoherence: number;
+  /** similarity (0..1) of the channel weights learned separately from different parts of the recording */
+  splitHalf: number;
   methodDiff: number | null;
   peakCount: number;
   reason: RefusalReason | null;
@@ -435,7 +453,12 @@ export function timeDomainRate(x: ArrayLike<number>, fs: number): { rate: number
   return { rate: ((peaks.length - 1) / spanSec) * 60, peaks };
 }
 
-/** Frequency-domain rate: strongest in-band spectral peak, parabolic refinement. */
+/**
+ * Frequency-domain rate: the power-weighted centre of the spectrum around the
+ * strongest in-band peak. For a steady rate this is the peak itself; when the
+ * rate wanders during the 30 s (as a child's does) the spectrum spreads and the
+ * centre tracks the average rate, where the single tallest bin would not.
+ */
 export function frequencyDomainRate(
   x: ArrayLike<number>,
   fs: number,
@@ -446,7 +469,18 @@ export function frequencyDomainRate(
   const spec = powerSpectrum(x);
   const band = bandConcentration(spec, fs, lowHz, highHz, halfWidthHz);
   if (band.bandPower <= 0) return { rate: null, band };
-  return { rate: band.peakHz * 60, band };
+  const binHz = fs / spec.nfft;
+  const spread = Math.max(2 * halfWidthHz, 0.18 * band.peakHz);
+  const kLo = Math.max(1, Math.ceil(Math.max(lowHz, band.peakHz - spread) / binHz));
+  const kHi = Math.min(spec.power.length - 2, Math.floor(Math.min(highHz, band.peakHz + spread) / binHz));
+  let num = 0;
+  let den = 0;
+  for (let k = kLo; k <= kHi; k++) {
+    num += spec.power[k] * k * binHz;
+    den += spec.power[k];
+  }
+  const centreHz = den > 0 ? num / den : band.peakHz;
+  return { rate: centreHz * 60, band };
 }
 
 // ---------------------------------------------------------------------------
@@ -478,6 +512,69 @@ export function movedSeconds(
   return moved;
 }
 
+/**
+ * Mark frames that carry no new picture: their whole-frame difference from the
+ * previous frame is a small fraction of what a real update produces in this
+ * recording (a fifth of the 90th percentile of the frames still counted as real).
+ */
+export function staleFrames(frameDiff: ArrayLike<number>): { mask: Uint8Array; fraction: number } {
+  const n = frameDiff.length;
+  const mask = new Uint8Array(n);
+  if (n < 10) return { mask, fraction: 0 };
+  // Repeated a few times: a compressed stream has tiny "nothing changed" updates
+  // between its real ones, and each pass peels off the smallest remaining layer.
+  for (let pass = 0; pass < 3; pass++) {
+    const live: number[] = [];
+    for (let i = 1; i < n; i++) if (!mask[i]) live.push(frameDiff[i]);
+    if (live.length < 5) break;
+    live.sort((x, y) => x - y);
+    // A child who stirs for part of the recording pushes this scale up and makes
+    // the quiet frames look stale; the count is then refused, which is the safe side.
+    const thr = 0.2 * live[Math.floor(live.length * 0.9)];
+    let changed = 0;
+    for (let i = 1; i < n; i++) {
+      if (!mask[i] && frameDiff[i] < thr) {
+        mask[i] = 1;
+        changed++;
+      }
+    }
+    if (!changed) break;
+  }
+  let count = 0;
+  for (let i = 1; i < n; i++) count += mask[i];
+  return { mask, fraction: count / (n - 1) };
+}
+
+/**
+ * Detect a periodic refresh in the video itself. Compressed or relayed video (a
+ * baby monitor, a low-bitrate stream) repeats frames and then updates the whole
+ * picture on a fixed beat, every P frames. That beat lands in the breathing band
+ * and looks like a very regular breath. It shows up as a spike in the whole-frame
+ * difference at the same phase of every cycle. Returns P in frames, or 0.
+ */
+export function detectFramePeriod(frameDiff: ArrayLike<number>, minP = 8, maxP = 120): number {
+  const n = frameDiff.length;
+  let bestP = 0;
+  let bestZ = 0;
+  for (let P = minP; P <= maxP; P++) {
+    const cycles = Math.floor((n - 1) / P);
+    if (cycles < 4) break;
+    const fold = new Float64Array(P);
+    for (let i = 0; i < cycles * P; i++) fold[i % P] += frameDiff[i + 1];
+    const sorted = Float64Array.from(fold).sort();
+    const med = sorted[Math.floor(P / 2)];
+    const dev = Float64Array.from(fold, (v) => Math.abs(v - med)).sort();
+    const mad = dev[Math.floor(P / 2)] * 1.4826 + 1e-9 * cycles;
+    const z = (sorted[P - 1] - med) / (mad + 0.02 * cycles);
+    // prefer the shortest period that explains the spikes (multiples score the same)
+    if (z > bestZ * 1.15) {
+      bestZ = z;
+      bestP = P;
+    }
+  }
+  return bestZ >= 8 ? bestP : 0;
+}
+
 /** Whole-frame motion threshold relative to the recording's own noise floor. */
 export function adaptiveDiffThreshold(
   frameDiff: ArrayLike<number>,
@@ -500,6 +597,7 @@ export const REASON_ORDER: RefusalReason[] = [
   'phone_moved',
   'too_dark',
   'baby_moved',
+  'low_frame_rate',
   'no_clear_breathing',
   'methods_disagree',
   'implausible',
@@ -511,7 +609,8 @@ export function expectedSamples(seconds: number, fps: number): number {
 
 export function analyzeCapture(input: CaptureInput, th: Thresholds): AnalysisResult {
   const fs = th.fps;
-  const nCells = N_CELLS;
+  const kind: ChannelKind = input.kind ?? 'intensity';
+  const nCells = input.cells.length && input.cells[0].length >= N_CELLS ? input.cells[0].length : N_CELLS;
   const frames = input.timestamps.length;
   const elapsedSec = frames > 0 ? input.timestamps[frames - 1] - input.timestamps[0] : 0;
   const emptyChecks = (reason: RefusalReason, detail: string) => [
@@ -528,6 +627,7 @@ export function analyzeCapture(input: CaptureInput, th: Thresholds): AnalysisRes
       bandConcentration: 0,
       peakAgreement: 0,
       phaseCoherence: 0,
+      splitHalf: 0,
       methodDiff: null,
       peakCount: 0,
       reason: 'not_enough_data',
@@ -544,37 +644,74 @@ export function analyzeCapture(input: CaptureInput, th: Thresholds): AnalysisRes
       },
       waveform: [],
       waveformHz: fs,
-      heatmap: new Array(nCells).fill(0),
+      heatmap: new Array(N_CELLS).fill(0),
       cellsUsed: [],
       confidence: 0,
       checks: emptyChecks('not_enough_data', 'recording too short'),
     };
   }
 
-  const timestamps = input.timestamps;
-  const cellFrames = input.cells;
+  // 0. Stale frames. A camera that cannot keep up (low light halves the frame
+  //    rate on many phones) or a compressed stream repeats the previous picture
+  //    with almost nothing changed, then jumps. Held frames turn smooth motion
+  //    into a staircase whose steps beat in the breathing band. Frames that
+  //    carry no new picture are dropped here; the resampling below then draws a
+  //    straight line between the real ones. If too few real frames remain, the
+  //    count is refused rather than read from the gaps.
+  const stale = staleFrames(input.frameDiff);
+  let timestamps = input.timestamps;
+  let cellFrames = input.cells;
+  let freshFps = frames / Math.max(1e-6, elapsedSec);
+  if (stale.fraction > 0.2) {
+    const ts: number[] = [];
+    const cf: Float32Array[] = [];
+    for (let f = 0; f < frames; f++) {
+      if (f === 0 || f === frames - 1 || !stale.mask[f]) {
+        ts.push(input.timestamps[f]);
+        cf.push(input.cells[f]);
+      }
+    }
+    timestamps = ts;
+    cellFrames = cf;
+    freshFps = ts.length / Math.max(1e-6, elapsedSec);
+  }
+  const frameCount = timestamps.length;
 
   // 1. Resample every cell to a uniform 15 Hz grid.
-  //    Common-mode rejection first: every cell is divided by that frame's mean
-  //    intensity. Auto-exposure hunting, a flickering bulb or the torch dimming
-  //    change the whole frame together and would otherwise be counted as
-  //    breathing; a chest moving under a blanket changes cells differently.
+  //    Common-mode rejection first. Intensity channels are divided by the
+  //    frame's mean brightness: auto-exposure hunting, a flickering bulb or the
+  //    torch dimming change the whole frame together and would otherwise be
+  //    counted as breathing. Displacement channels are already brightness-
+  //    normalised in motion.ts.
   const nS = expectedSamples(elapsedSec, fs);
-  const frameMean = new Float64Array(frames);
-  let overallMean = 0;
-  for (let f = 0; f < frames; f++) {
-    let sum = 0;
-    const row = cellFrames[f];
-    for (let c = 0; c < nCells; c++) sum += row[c];
-    frameMean[f] = sum / nCells;
-    overallMean += frameMean[f];
-  }
-  overallMean = overallMean / frames || 1;
+  const common = new Float64Array(frameCount);
   const uniform: Float64Array[] = new Array(nCells);
-  for (let c = 0; c < nCells; c++) {
-    const series = new Float64Array(frames);
-    for (let f = 0; f < frames; f++) series[f] = (cellFrames[f][c] * overallMean) / Math.max(1e-6, frameMean[f]);
-    uniform[c] = resampleToUniform(timestamps, series, fs, elapsedSec);
+  if (kind === 'intensity') {
+    let overallMean = 0;
+    for (let f = 0; f < frameCount; f++) {
+      let sum = 0;
+      const row = cellFrames[f];
+      for (let c = 0; c < nCells; c++) sum += row[c];
+      common[f] = sum / nCells;
+      overallMean += common[f];
+    }
+    overallMean = overallMean / frameCount || 1;
+    for (let c = 0; c < nCells; c++) {
+      const series = new Float64Array(frameCount);
+      for (let f = 0; f < frameCount; f++) series[f] = (cellFrames[f][c] * overallMean) / Math.max(1e-6, common[f]);
+      uniform[c] = resampleToUniform(timestamps, series, fs, elapsedSec);
+    }
+  } else {
+    // Displacement channels are used as they are. Nothing common is subtracted:
+    // at 30 cm the breathing blanket can fill most of the frame, so a frame-wide
+    // median would remove the breathing itself, and it would also plant the same
+    // noise term in every channel. A swaying phone is caught by the motion-sensor
+    // gate, and brightness changes never reach these channels.
+    for (let c = 0; c < nCells; c++) {
+      const series = new Float64Array(frameCount);
+      for (let f = 0; f < frameCount; f++) series[f] = cellFrames[f][c];
+      uniform[c] = resampleToUniform(timestamps, series, fs, elapsedSec);
+    }
   }
 
   // 2. Detrend + zero-phase Butterworth band-pass per cell.
@@ -593,38 +730,132 @@ export function analyzeCapture(input: CaptureInput, th: Thresholds): AnalysisRes
     cellPeaks[c] = band.peakHz;
   }
 
-  // 3. Top 15% cells by band concentration, sign-aligned, weighted average.
-  const order = Array.from({ length: nCells }, (_, i) => i).sort((a, b) => concentrations[b] - concentrations[a]);
+  // 3. Pool the channels into one breathing wave.
+  //    (a) First estimate: the 15% of channels whose in-band power is most
+  //        concentrated around one peak, sign-aligned and weighted.
+  //    (b) Coherent pooling: breathing is the one thing many cells share, while
+  //        sensor noise is independent from cell to cell, so projecting every
+  //        channel onto the estimate and re-summing (a few power iterations
+  //        towards the first principal component) recovers motion too faint to
+  //        stand out in any single cell: a thick razai, a dim room.
+  //    `fitWeights` learns one weight per channel from the samples [s0, s1).
   const topK = Math.max(1, Math.round(th.topFraction * nCells));
-  const selected = order.slice(0, topK);
-  const ref = filtered[selected[0]];
-  let refEnergy = 0;
-  for (let i = 0; i < nS; i++) refEnergy += ref[i] * ref[i];
-  refEnergy = refEnergy || 1e-12;
-
-  const combined = new Float64Array(nS);
-  let weightSum = 0;
-  const used: number[] = [];
-  const signs = new Map<number, number>();
-  for (const c of selected) {
-    const f = filtered[c];
-    let dot = 0;
-    let energy = 0;
-    for (let i = 0; i < nS; i++) {
-      dot += f[i] * ref[i];
-      energy += f[i] * f[i];
+  const seedCells = Array.from({ length: nCells }, (_, i) => i)
+    .sort((x, y) => concentrations[y] - concentrations[x])
+    .slice(0, topK);
+  const fitWeights = (use: Uint8Array): Float64Array => {
+    const w = new Float64Array(nCells);
+    const seedRef = filtered[seedCells[0]];
+    let count = 0;
+    for (let i = 0; i < nS; i++) count += use[i];
+    for (const c of seedCells) {
+      const f = filtered[c];
+      let dot = 0;
+      let energy = 0;
+      for (let i = 0; i < nS; i++) {
+        if (!use[i]) continue;
+        dot += f[i] * seedRef[i];
+        energy += f[i] * f[i];
+      }
+      const norm = Math.sqrt((energy || 1e-12) / Math.max(1, count));
+      w[c] = (Math.max(1e-6, concentrations[c]) * (dot < 0 ? -1 : 1)) / norm;
     }
-    energy = energy || 1e-12;
-    const corr = dot / Math.sqrt(energy * refEnergy);
-    const sign = corr < 0 ? -1 : 1;
-    signs.set(c, sign);
-    const w = Math.max(1e-6, concentrations[c]);
-    const norm = Math.sqrt(energy / nS);
-    for (let i = 0; i < nS; i++) combined[i] += (w * sign * f[i]) / norm;
-    weightSum += w;
+    const v = new Float64Array(nS);
+    for (let iter = 0; iter < 4; iter++) {
+      v.fill(0);
+      for (let c = 0; c < nCells; c++) {
+        const wc = w[c];
+        if (wc === 0) continue;
+        const f = filtered[c];
+        for (let i = 0; i < nS; i++) if (use[i]) v[i] += wc * f[i];
+      }
+      let vv = 0;
+      for (let i = 0; i < nS; i++) vv += v[i] * v[i];
+      if (vv <= 1e-18) break;
+      const scale = 1 / Math.sqrt(vv);
+      for (let c = 0; c < nCells; c++) {
+        const f = filtered[c];
+        let dot = 0;
+        for (let i = 0; i < nS; i++) if (use[i]) dot += f[i] * v[i];
+        w[c] = dot * scale;
+      }
+    }
+    return w;
+  };
+
+  // Weights from the whole recording: used for the heat overlay and to say
+  // which cells carried the signal.
+  const wFull = fitWeights(new Uint8Array(nS).fill(1));
+  const contrib = new Float64Array(nCells);
+  for (let c = 0; c < nCells; c++) {
+    const f = filtered[c];
+    let e = 0;
+    for (let i = 0; i < nS; i++) e += f[i] * f[i];
+    contrib[c] = Math.abs(wFull[c]) * Math.sqrt(e / nS);
+  }
+  const selected = Array.from({ length: nCells }, (_, i) => i)
+    .sort((x, y) => contrib[y] - contrib[x])
+    .slice(0, topK);
+  const signs = new Map<number, number>();
+  const used: number[] = [];
+  for (const c of selected) {
+    signs.set(c, wFull[c] < 0 ? -1 : 1);
     used.push(c);
   }
-  if (weightSum > 0) for (let i = 0; i < nS; i++) combined[i] /= weightSum;
+
+  // 3c. Cross-fitting. Give several hundred noisy channels to a pooling step and
+  //     it will build a tidy-looking wave out of nothing: the weights fit the
+  //     noise they were chosen on. So the recording is cut into five stretches,
+  //     and the weights that produce each stretch of the breathing wave are
+  //     learned only from the other four. Real breathing sits in the same cells
+  //     all the way through and survives; fitted noise does not carry over and
+  //     stays a broadband scribble that the checks below refuse.
+  const FOLDS = 5;
+  const combined = new Float64Array(nS);
+  const foldWeights: Float64Array[] = [];
+  for (let k = 0; k < FOLDS; k++) {
+    const s0 = Math.floor((k * nS) / FOLDS);
+    const s1 = Math.floor(((k + 1) * nS) / FOLDS);
+    const use = new Uint8Array(nS).fill(1);
+    use.fill(0, s0, s1);
+    const w = fitWeights(use);
+    // keep every fold's sign consistent with the whole-recording weights
+    let dotFull = 0;
+    for (let c = 0; c < nCells; c++) dotFull += w[c] * wFull[c];
+    if (dotFull < 0) for (let c = 0; c < nCells; c++) w[c] = -w[c];
+    foldWeights.push(w);
+    let e = 0;
+    const seg = new Float64Array(s1 - s0);
+    for (let c = 0; c < nCells; c++) {
+      const wc = w[c];
+      if (wc === 0) continue;
+      const f = filtered[c];
+      for (let i = s0; i < s1; i++) seg[i - s0] += wc * f[i];
+    }
+    for (let i = 0; i < seg.length; i++) e += seg[i] * seg[i];
+    const g = 1 / (Math.sqrt(e / Math.max(1, seg.length)) || 1);
+    for (let i = s0; i < s1; i++) combined[i] = seg[i - s0] * g;
+  }
+  // How alike the separately learned weight patterns are (mean pairwise cosine, 0..1).
+  let simSum = 0;
+  let simN = 0;
+  for (let i = 0; i < FOLDS; i++) {
+    for (let j = i + 1; j < FOLDS; j++) {
+      let ab = 0;
+      let aa = 0;
+      let bb = 0;
+      for (let c = 0; c < nCells; c++) {
+        ab += foldWeights[i][c] * foldWeights[j][c];
+        aa += foldWeights[i][c] * foldWeights[i][c];
+        bb += foldWeights[j][c] * foldWeights[j][c];
+      }
+      if (aa > 0 && bb > 0) {
+        simSum += Math.abs(ab) / Math.sqrt(aa * bb);
+        simN++;
+      }
+    }
+  }
+  const splitHalf = simN ? simSum / simN : 0;
 
   // 4. Two independent rate methods on the combined signal.
   const freq = frequencyDomainRate(combined, fs, th.lowHz, th.highHz, th.concentrationHalfWidthHz);
@@ -640,7 +871,7 @@ export function analyzeCapture(input: CaptureInput, th: Thresholds): AnalysisRes
   // pure-noise cells by concentration can otherwise manufacture a spurious
   // averaged peak. Coherence is |sum w * e^{i(phase - ref)}| / sum w.
   const f0 = freq.band.peakHz;
-  const refPhase = dftAt(ref, f0, fs);
+  const refPhase = dftAt(combined, f0, fs);
   let agreeW = 0;
   let allW = 0;
   let cohRe = 0;
@@ -685,6 +916,11 @@ export function analyzeCapture(input: CaptureInput, th: Thresholds): AnalysisRes
       detail: `brightness ${brightness.toFixed(1)} (min ${th.tooDark.meanBrightnessMin})`,
     },
     {
+      name: 'low_frame_rate',
+      passed: !(freshFps < (th.lowFrameRate?.minFreshFps ?? 0)),
+      detail: `${freshFps.toFixed(1)} new frames per second (min ${th.lowFrameRate?.minFreshFps ?? 0}), ${(stale.fraction * 100).toFixed(0)}% stale`,
+    },
+    {
       name: 'baby_moved',
       passed: !(movedFraction > th.babyMoved.fractionMax),
       detail: `${(movedFraction * 100).toFixed(1)}% frames changed above ${diffTh.toFixed(1)} (max ${th.babyMoved.fractionMax * 100}%)`,
@@ -693,8 +929,9 @@ export function analyzeCapture(input: CaptureInput, th: Thresholds): AnalysisRes
       name: 'no_clear_breathing',
       passed:
         !(combinedConc < th.noClearBreathing.bandConcentrationMin) &&
-        !(phaseCoherence < th.noClearBreathing.phaseCoherenceMin),
-      detail: `band concentration ${combinedConc.toFixed(3)} (min ${th.noClearBreathing.bandConcentrationMin}), cell phase coherence ${phaseCoherence.toFixed(2)} (min ${th.noClearBreathing.phaseCoherenceMin}), peak agreement ${(peakAgreement * 100).toFixed(0)}%`,
+        !(phaseCoherence < th.noClearBreathing.phaseCoherenceMin) &&
+        !(splitHalf < (th.noClearBreathing.splitHalfMin ?? 0)),
+      detail: `band concentration ${combinedConc.toFixed(3)} (min ${th.noClearBreathing.bandConcentrationMin}), cell phase coherence ${phaseCoherence.toFixed(2)} (min ${th.noClearBreathing.phaseCoherenceMin}), split-half agreement ${splitHalf.toFixed(2)} (min ${th.noClearBreathing.splitHalfMin ?? 0}), peak agreement ${(peakAgreement * 100).toFixed(0)}%`,
     },
     {
       name: 'methods_disagree',
@@ -733,11 +970,13 @@ export function analyzeCapture(input: CaptureInput, th: Thresholds): AnalysisRes
     cellRms[c] = Math.sqrt(e / Math.max(1, f.length));
     if (cellRms[c] > maxRms) maxRms = cellRms[c];
   }
-  const heatmap: number[] = [];
+  const heatmap: number[] = new Array(N_CELLS).fill(0);
   for (let c = 0; c < nCells; c++) {
     const conc = Math.pow(concentrations[c] / maxConc, 1.1);
     const amp = Math.pow(cellRms[c] / maxRms, 1.35);
-    heatmap.push(Math.min(1, Math.max(0, Math.pow(Math.max(0, conc * amp), 0.8))));
+    const v = Math.min(1, Math.max(0, Math.pow(Math.max(0, conc * amp), 0.8)));
+    const cell = c % N_CELLS;
+    if (v > heatmap[cell]) heatmap[cell] = v;
   }
 
   const diffPenalty = methodDiff !== null ? Math.min(1, methodDiff / th.methodsDisagree.maxBpm) : 1;
@@ -755,6 +994,7 @@ export function analyzeCapture(input: CaptureInput, th: Thresholds): AnalysisRes
     bandConcentration: +combinedConc.toFixed(4),
     peakAgreement: +peakAgreement.toFixed(3),
     phaseCoherence: +phaseCoherence.toFixed(3),
+    splitHalf: +splitHalf.toFixed(3),
     methodDiff: methodDiff !== null ? +methodDiff.toFixed(2) : null,
     peakCount: time.peaks.length,
     reason,
@@ -768,11 +1008,13 @@ export function analyzeCapture(input: CaptureInput, th: Thresholds): AnalysisRes
       peakAgreement: +peakAgreement.toFixed(3),
       phaseCoherence: +phaseCoherence.toFixed(3),
       topCellConcentration: +concentrations[selected[0]].toFixed(3),
+      freshFps: +freshFps.toFixed(2),
+      staleFraction: +stale.fraction.toFixed(3),
     },
     waveform: Array.from(combined, (v) => +v.toFixed(5)),
     waveformHz: fs,
     heatmap,
-    cellsUsed: used,
+    cellsUsed: Array.from(new Set(used.map((c) => c % N_CELLS))),
     confidence: +confidence.toFixed(3),
     checks,
   };

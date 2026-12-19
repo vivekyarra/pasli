@@ -1,9 +1,10 @@
 /**
  * Camera capture on the phone: raw video is drawn to a tiny 160x120 canvas,
- * reduced to a 16x12 grid of mean intensities per frame, and discarded.
+ * reduced to a 16x12 grid of per-cell displacements per frame, and discarded.
  * No frame, still or clip is ever uploaded.
  */
-import { GRID_COLS, GRID_ROWS, N_CELLS, type MotionSample } from './dsp';
+import { type MotionSample } from './dsp';
+import { MotionExtractor } from './motion';
 
 export interface FrameData {
   /** seconds since count start */
@@ -24,6 +25,7 @@ export class CameraCapture {
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
   private prevGray: Float32Array | null = null;
+  private motionEx = new MotionExtractor(160, 120);
   private lastProcessed = -1;
   private raf = 0;
   private stopLoopFn: (() => void) | null = null;
@@ -214,25 +216,14 @@ export class CameraCapture {
     const w = 160;
     const h = 120;
     const gray = new Float32Array(w * h);
-    const sums = new Float64Array(N_CELLS);
     let bright = 0;
-    const cellW = w / GRID_COLS; // 10
-    const cellH = h / GRID_ROWS; // 10
-    for (let y = 0; y < h; y++) {
-      const rowBase = y * w;
-      const gy = Math.min(GRID_ROWS - 1, Math.floor(y / cellH));
-      for (let x = 0; x < w; x++) {
-        const i = (rowBase + x) * 4;
-        const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-        gray[rowBase + x] = lum;
-        bright += lum;
-        const gx = Math.min(GRID_COLS - 1, Math.floor(x / cellW));
-        sums[gy * GRID_COLS + gx] += lum;
-      }
+    for (let p = 0, i = 0; p < gray.length; p++, i += 4) {
+      const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      gray[p] = lum;
+      bright += lum;
     }
-    const cells = new Float32Array(N_CELLS);
-    const area = cellW * cellH;
-    for (let c = 0; c < N_CELLS; c++) cells[c] = sums[c] / area;
+    // Per-cell vertical + horizontal displacement (see motion.ts).
+    const cells = this.motionEx.push(gray);
     let diff = 0;
     if (this.prevGray) {
       let acc = 0;
@@ -252,9 +243,12 @@ export class CameraCapture {
     onFrame: (f: FrameData) => void;
     onProgress?: (elapsed: number, fraction: number) => void;
     onDone?: () => void;
+    /** keep the motion tracker's reference from a preceding warm-up */
+    keepWarm?: boolean;
   }): () => void {
     this.stopLoop();
     this.prevGray = null;
+    if (!opts.keepWarm) this.motionEx.reset();
     this.lastProcessed = -1;
     const t0 = performance.now();
     let stopped = false;
@@ -274,6 +268,34 @@ export class CameraCapture {
         this.stopLoopFn = null;
         opts.onDone?.();
         return;
+      }
+      this.raf = requestAnimationFrame(loop);
+    };
+    this.stopLoopFn = () => {
+      stopped = true;
+      cancelAnimationFrame(this.raf);
+    };
+    this.raf = requestAnimationFrame(loop);
+    return this.stopLoopFn;
+  }
+
+  /**
+   * Run the motion tracker (and nothing else) during the settle countdown, so its
+   * reference image is already steady when the 30-second count begins.
+   */
+  startWarmup(): () => void {
+    this.stopLoop();
+    this.prevGray = null;
+    this.motionEx.reset();
+    let stopped = false;
+    let last = -1;
+    const minGap = 1000 / 15 - 4;
+    const loop = () => {
+      if (stopped) return;
+      const now = performance.now();
+      if (now - last >= minGap) {
+        this.processFrame(0);
+        last = now;
       }
       this.raf = requestAnimationFrame(loop);
     };

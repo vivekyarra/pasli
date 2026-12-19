@@ -92,11 +92,14 @@ export function CountingScreen({
       completeRef.current({ analysis: null, still, demo: !!demo });
     };
 
+    // Camera path: let the motion tracker settle during the countdown.
+    if (!demo && camera) camera.startWarmup();
+
     const startCount = () => {
       if (disposed || finished) return;
       setPhase('count');
       setSettleLeft(0);
-      worker.postMessage({ type: 'start' });
+      worker.postMessage({ type: 'start', kind: demo ? 'intensity' : 'displacement' });
 
       if (demo) {
         const kind = demo;
@@ -136,6 +139,7 @@ export function CountingScreen({
       recentDiffs = [];
       stopLoop = cam.startLoop({
         durationSec: CONFIG.capture.countSeconds,
+        keepWarm: true,
         onFrame: (f) => {
           worker.postMessage({ type: 'frame', ts: f.ts, cells: f.cells, brightness: f.brightness, diff: f.diff }, [
             f.cells.buffer,

@@ -1,3 +1,4 @@
+import { addHistory } from './history';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useI18n } from './i18n';
 import { flushOutbox, submitAlert, submitReading } from './api/client';
@@ -52,6 +53,7 @@ const FALLBACK_REFUSAL: AnalysisResult = {
   bandConcentration: 0,
   peakAgreement: 0,
   phaseCoherence: 0,
+  splitHalf: 0,
   methodDiff: null,
   peakCount: 0,
   reason: 'not_enough_data',
@@ -231,6 +233,15 @@ export function ParentApp({
         ? { rate: args.rate, at: now, wasFast: true, reading: payload }
         : null;
       persistReading(payload);
+      addHistory({
+        id: nextOutcome.id,
+        at: now,
+        ageBand,
+        rate: args.rate,
+        level: evaluation.level,
+        method: args.method,
+        demo: args.demo,
+      });
       setSess((s) => ({ ...s, previous: nextPrevious }));
       setOutcome(nextOutcome);
       setResultAlertId(null);
@@ -286,6 +297,7 @@ export function ParentApp({
       firstReading: null,
     };
     persistReading(buildReadingPayload(dangerOutcome, sess.familyId));
+    addHistory({ id: dangerOutcome.id, at: now, ageBand, rate: null, level: 'red', method: 'none', demo: false });
     setOutcome(dangerOutcome);
     resetAlertForOutcome();
     setScreen('result');

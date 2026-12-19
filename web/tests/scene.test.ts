@@ -48,3 +48,28 @@ describe('optical scene model — textured blanket, sub-pixel motion, sensor noi
     expect(adaptiveDiffThreshold(cap.frameDiff, TH.babyMoved)).toBeGreaterThan(floor * 2);
   }, 60000);
 });
+
+describe('stale frames — a camera or stream that repeats the picture', () => {
+  it('refuses a recording that only refreshes about twice a second, instead of reading the gaps', async () => {
+    const { staleFrames } = await import('../src/counter/dsp');
+    const cap = generateSceneCapture({ ...BRIGHT, rateBpm: 44, seed: 11 });
+    // Hold each picture for 8 frames: 15 fps delivered, under 2 fps of real picture.
+    for (let f = 0; f < cap.cells.length; f++) {
+      if (f % 8 !== 0) {
+        cap.cells[f] = cap.cells[f - (f % 8)];
+        cap.frameDiff[f] = 0.001;
+      }
+    }
+    expect(staleFrames(cap.frameDiff).fraction).toBeGreaterThan(0.8);
+    const res = analyzeCapture(cap, TH);
+    expect(res.status).toBe('refused');
+    expect(res.reason).toBe('low_frame_rate');
+    expect(res.rate).toBeNull();
+  }, 60000);
+
+  it('leaves an ordinary recording alone', async () => {
+    const { staleFrames } = await import('../src/counter/dsp');
+    const cap = generateSceneCapture({ ...BRIGHT, rateBpm: 30, seed: 12 });
+    expect(staleFrames(cap.frameDiff).fraction).toBeLessThan(0.05);
+  }, 60000);
+});

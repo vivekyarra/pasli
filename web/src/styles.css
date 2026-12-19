@@ -4001,3 +4001,28 @@ body {
     animation: none;
   }
 }
+
+/* Share a result -------------------------------------------------------------- */
+.share-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.share-card .btn {
+  width: 100%;
+}
+.share-video {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.share-video input {
+  width: 22px;
+  height: 22px;
+  accent-color: #74c6f6;
+}

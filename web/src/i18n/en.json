@@ -309,5 +309,8 @@
   "setup.videoShort": "That video is too short. It needs 25 seconds or more.",
   "setup.videoUnreadable": "Could not open that video. Try another one.",
   "result.source.video": "Video count",
-  "setup.useCamera": "Camera"
+  "setup.useCamera": "Camera",
+  "result.share": "Share with ASHA or doctor",
+  "result.shareSaved": "Saved to this phone",
+  "result.includeVideo": "Include the video"
 }

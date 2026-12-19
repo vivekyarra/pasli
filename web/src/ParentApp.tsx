@@ -106,6 +106,8 @@ export function ParentApp({
   const [practiceKind, setPracticeKind] = useState<'normal' | 'fast' | null>(null);
   const [runId, setRunId] = useState(0);
   const [fromFile, setFromFile] = useState(false);
+  /** the chosen clip, kept in memory only so the parent can attach it when sharing */
+  const videoFileRef = useRef<File | null>(null);
   const [videoError, setVideoError] = useState<'short' | 'unreadable' | null>(null);
   const [camera, setCamera] = useState<CameraCapture | null>(null);
   const cameraRef = useRef<CameraCapture | null>(null);
@@ -318,6 +320,7 @@ export function ParentApp({
     if (!cam) return;
     try {
       await cam.startFile(file);
+      videoFileRef.current = file;
       setVideoError(null);
       setPracticeKind(null);
       setFromFile(true);
@@ -504,6 +507,7 @@ export function ParentApp({
           alertBusy={alertBusy}
           alertError={alertError}
           onAlert={handleAlert}
+          videoFile={outcome.source === 'video' ? videoFileRef.current : null}
           onOpenAlert={() => {
             if (resultAlertId) {
               setAlertView({ id: resultAlertId, queued: resultAlertQueued });

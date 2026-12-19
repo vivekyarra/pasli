@@ -49,7 +49,7 @@ Prop the phone 30 cm away. Thirty seconds later there is a number, a colour and 
 - **Two counts before red.** Crying raises the rate, so one fast count is yellow and asks for a second.
 - **Answers only when sure.** If the phone moved or the room is too dark, Pasli says so and offers a tap-along counter.
 - **Camera or video.** Count live, or pick a clip you already recorded. Either way it is read on the phone and never uploaded.
-- **Recent counts.** The last results stay on the phone and share to a doctor in one tap.
+- **Share anywhere.** One tap sends a result card, and the video too if the parent chooses, through any app on the phone. Recent counts stay on the phone.
 
 ### Hand off to a person
 Red alerts the linked ASHA worker. If she does not respond, the alert moves to the nurse (ANM). If nobody responds, the parent is told to call 108 and shown the nearest health centre. Every answered case gets a day-3 follow-up.
@@ -125,7 +125,7 @@ The same holds inside the app. Loading one of those clips through **Video** in t
 
 **Live on AWS.** The deployed escalation was exercised end to end: acknowledge → follow-up scheduled, and no answer → nurse → 108.
 
-42 automated tests run on every pull request.
+44 automated tests run on every pull request.
 
 ## Repository
 

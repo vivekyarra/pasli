@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { shareResult } from '../share';
 import { useI18n, mmss } from '../i18n';
 import { TopBar, LangToggle, PracticeBadge, Disclaimer, PlayButton } from '../components/Chrome';
 import { Icon } from '../components/Illustrations';
@@ -26,6 +27,7 @@ export function ResultScreen({
   alertError,
   onAlert,
   onOpenAlert,
+  videoFile,
   onCountAgain,
   onLink,
   onHome,
@@ -38,6 +40,8 @@ export function ResultScreen({
   alertError: string | null;
   onAlert: () => Promise<void>;
   onOpenAlert: () => void;
+  /** the clip this count was made from, when it came from a chosen video */
+  videoFile?: File | null;
   onCountAgain: () => void;
   onLink: () => void;
   onHome: () => void;
@@ -99,6 +103,19 @@ export function ResultScreen({
   const hasAlert = !!alertId;
   const red = level === 'red';
   const analysis = outcome.analysis;
+  const [includeVideo, setIncludeVideo] = useState(false);
+  const [shareState, setShareState] = useState<'idle' | 'busy' | 'saved'>('idle');
+  const handleShare = async () => {
+    if (shareState === 'busy') return;
+    setShareState('busy');
+    try {
+      const done = await shareResult(outcome, t, lang === 'hi' ? 'hi-IN' : 'en-IN', includeVideo ? videoFile : null);
+      setShareState(done === 'saved' ? 'saved' : 'idle');
+      if (done === 'saved') window.setTimeout(() => setShareState('idle'), 2400);
+    } catch {
+      setShareState('idle');
+    }
+  };
 
   return (
     <div className={`screen result-screen level-${level}`}>
@@ -249,6 +266,19 @@ export function ResultScreen({
           )}
         </details>
       )}
+
+      <section className="share-card">
+        <button type="button" className="btn btn-tonal btn-lg" disabled={shareState === 'busy'} onClick={() => void handleShare()}>
+          <Icon name={shareState === 'saved' ? 'check' : 'upload'} size={20} />
+          <span>{shareState === 'saved' ? t('result.shareSaved') : t('result.share')}</span>
+        </button>
+        {videoFile && (
+          <label className="share-video">
+            <input type="checkbox" checked={includeVideo} onChange={(e) => setIncludeVideo(e.target.checked)} />
+            <span>{t('result.includeVideo')}</span>
+          </label>
+        )}
+      </section>
 
       <div className="result-footer">
         {(level === 'green' || level === 'yellow') && (

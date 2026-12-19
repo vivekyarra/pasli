@@ -144,7 +144,7 @@ export function LinkScreen({
           onKeyDown={(e) => {
             if (e.key === 'Enter') void submit();
           }}
-          placeholder="ASHA01"
+          placeholder="NURSE1"
           autoCapitalize="characters"
           autoComplete="off"
           inputMode="text"

@@ -62,7 +62,7 @@ const FIRST_ASHA: StoredAsha = {
   password: 'pasli123',
   village: 'Rampur',
   villageHi: 'रामपुर',
-  code: 'ASHA01',
+  code: 'NURSE1',
   anmId: 'anm_meena',
   anmName: 'Meena Kumari',
   anmNameHi: 'मीना कुमारी',

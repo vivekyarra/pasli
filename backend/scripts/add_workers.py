@@ -7,7 +7,7 @@ Creates, idempotently:
 
 Usage:
   python backend/scripts/add_workers.py --stack-name pasli --profile <aws profile> \
-      --asha-phone 98XXXXXXXX --anm-phone 98XXXXXXXX --password 'ChooseOne123'
+      --nurse-phone 98XXXXXXXX --doctor-phone 98XXXXXXXX --password 'ChooseOne123'
 
 Use the team's own phone numbers: SNS sends the alert SMS to them.
 The password is never stored by this script; pass it on the command line or
@@ -56,10 +56,10 @@ def main() -> int:
     ap.add_argument("--stack-name", default="pasli")
     ap.add_argument("--region", default=None)
     ap.add_argument("--profile", default=None, help="AWS CLI profile to use (overrides AWS_PROFILE and AWS_DEFAULT_PROFILE)")
-    ap.add_argument("--asha-phone", required=True)
-    ap.add_argument("--anm-phone", required=True)
+    ap.add_argument("--nurse-phone", "--asha-phone", dest="asha_phone", required=True, help="the nurse who gets the alert first")
+    ap.add_argument("--doctor-phone", "--anm-phone", dest="anm_phone", required=True, help="the doctor it goes to next")
     ap.add_argument("--password", default=os.environ.get("PASLI_WORKER_PASSWORD"))
-    ap.add_argument("--code", default="ASHA01", help="6-character code families use to link")
+    ap.add_argument("--code", default="NURSE1", help="6-character code families use to link")
     ap.add_argument("--asha-name", default="Sunita Devi")
     ap.add_argument("--asha-name-hi", default="सुनीता देवी")
     ap.add_argument("--anm-name", default="Meena Kumari")

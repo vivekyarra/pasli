@@ -21,7 +21,7 @@ function parseHash(hash: string): Route {
   const qIndex = raw.indexOf('?');
   const pathPart = qIndex >= 0 ? raw.slice(0, qIndex) : raw;
   const queryPart = qIndex >= 0 ? raw.slice(qIndex + 1) : '';
-  const path = pathPart.replace(/\/+$/, '') || '/';
+  const path = (pathPart.replace(/\/+$/, '') || '/').replace(/^\/care(?=\/|$)/, '/asha');
   const params = new URLSearchParams(queryPart);
 
   if (path === '/link') {
@@ -61,12 +61,12 @@ export function App() {
   const signedOut = useCallback(() => {
     saveAshaAuth(null);
     setAuth(null);
-    go('#/asha/login');
+    go('#/care/login');
   }, [go]);
 
   const needsAuth = route.name === 'asha' || route.name === 'ashaAlert';
   useEffect(() => {
-    if (needsAuth && !auth) go('#/asha/login');
+    if (needsAuth && !auth) go('#/care/login');
   }, [needsAuth, auth, go]);
 
   let content;
@@ -93,7 +93,7 @@ export function App() {
           onBack={() => go('#/')}
           onLoggedIn={() => {
             setAuth(loadAshaAuth());
-            go('#/asha');
+            go('#/care');
           }}
         />
       );
@@ -104,7 +104,7 @@ export function App() {
           <AshaDashboardScreen
             token={auth.token}
             onSignedOut={signedOut}
-            onOpenAlert={(id) => go(`#/asha/alert/${encodeURIComponent(id)}`)}
+            onOpenAlert={(id) => go(`#/care/alert/${encodeURIComponent(id)}`)}
           />
         ) : (
           <div className="screen">
@@ -120,7 +120,7 @@ export function App() {
           <AshaAlertScreen
             token={auth.token}
             alertId={route.id}
-            onBack={() => go('#/asha')}
+            onBack={() => go('#/care')}
             onSignedOut={signedOut}
           />
         ) : (

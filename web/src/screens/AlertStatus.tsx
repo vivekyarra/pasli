@@ -270,7 +270,7 @@ export function AlertStatusScreen({
 
       <div className="stack">
         {apiMode === 'local' && (
-          <button type="button" className="btn btn-tonal btn-lg" onClick={() => (window.location.hash = '#/asha/login')}>
+          <button type="button" className="btn btn-tonal btn-lg" onClick={() => (window.location.hash = '#/care/login')}>
             <Icon name="bell" size={20} />
             <span>{t('alert.openAsha')}</span>
           </button>

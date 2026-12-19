@@ -312,5 +312,14 @@
   "setup.useCamera": "कैमरा",
   "result.share": "आशा दीदी या डॉक्टर को भेजें",
   "result.shareSaved": "फ़ोन में सहेजा गया",
-  "result.includeVideo": "वीडियो भी भेजें"
+  "result.includeVideo": "वीडियो भी भेजें",
+  "link.contactsTitle": "या उनके फ़ोन नंबर सहेजें",
+  "link.contactAsha": "आशा दीदी",
+  "link.contactAnm": "नर्स (ANM)",
+  "link.contactsHint": "सिर्फ़ इसी फ़ोन में रहता है। लाल नतीजे पर एक टैप में संदेश या कॉल करें।",
+  "result.contactAsha": "आशा दीदी",
+  "result.contactAnm": "नर्स",
+  "result.message": "संदेश",
+  "result.call": "कॉल",
+  "home.contactSaved": "उनका नंबर सहेजा हुआ है"
 }

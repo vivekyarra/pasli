@@ -52,7 +52,7 @@ Prop the phone 30 cm away. Thirty seconds later there is a number, a colour and 
 - **Share anywhere.** One tap sends a result card, and the video too if the parent chooses, through any app on the phone. Recent counts stay on the phone.
 
 ### Hand off to a person
-Red alerts the linked ASHA worker. If she does not respond, the alert moves to the nurse (ANM). If nobody responds, the parent is told to call 108 and shown the nearest health centre. Every answered case gets a day-3 follow-up.
+Link to the ASHA worker by her code for in-app alerts, or save her number and the nurse's to message or call in one tap. Red alerts the linked ASHA worker. If she does not respond, the alert moves to the nurse (ANM). If nobody responds, the parent is told to call 108 and shown the nearest health centre. Every answered case gets a day-3 follow-up.
 
 <p>
   <img src="docs/images/alert.jpg" width="30%" alt="Alert status" />

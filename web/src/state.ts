@@ -12,6 +12,18 @@ export interface Session {
   link: LinkInfo | null;
   previous: StoredPrevious | null;
   lastAlert: { id: string; createdAt: number } | null;
+  /** phone numbers the parent saved for a one-tap message or call; kept on this phone only */
+  contacts: Contacts;
+}
+
+export interface Contacts {
+  asha: string;
+  anm: string;
+}
+
+/** Keep the last ten digits of whatever was typed. */
+export function cleanPhone(raw: string): string {
+  return (raw || '').replace(/\D/g, '').slice(-10);
 }
 
 const KEY = 'pasli.session.v1';
@@ -44,6 +56,7 @@ function freshSession(): Session {
     link: null,
     previous: null,
     lastAlert: null,
+    contacts: { asha: '', anm: '' },
   };
 }
 
@@ -61,6 +74,7 @@ export function loadSession(): Session {
         link: parsed.link ?? null,
         previous: parsed.previous ?? null,
         lastAlert: parsed.lastAlert ?? null,
+        contacts: { asha: cleanPhone(parsed.contacts?.asha ?? ''), anm: cleanPhone(parsed.contacts?.anm ?? '') },
       };
     }
   } catch {

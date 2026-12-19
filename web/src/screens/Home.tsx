@@ -122,7 +122,13 @@ export function HomeScreen({
           </span>
           <span className="row-text">
             <strong>{link ? t('link.linkedTitle') : t('home.linkAsha')}</strong>
-            <small>{link ? t('home.linkedTo', { name: linkedName, village: linkedVillage }) : t('home.noAsha')}</small>
+            <small>
+              {link
+                ? t('home.linkedTo', { name: linkedName, village: linkedVillage })
+                : session.contacts.asha
+                  ? t('home.contactSaved')
+                  : t('home.noAsha')}
+            </small>
           </span>
           <Icon name="arrowRight" size={20} />
         </button>

@@ -110,7 +110,7 @@ It runs in a Web Worker on the phone (`web/src/counter/`), with no model to down
 
 **Real infants.** On [AIR-125](https://github.com/michaelwwan/air-400), a public research set of infant videos with every breath marked by hand, Pasli gave a count on 28 thirty-second windows. **All 28 were within 2 breaths per minute of the human annotators**, with a mean error of 0.6. Video that refreshes fewer than five times a second is declined by name. Report: [`validation/air125/results.md`](validation/air125/results.md).
 
-The same holds inside the app. Loading one of those clips through **Video** on a phone gives 29 breaths per minute against a human-marked 30:
+The same holds inside the app. Loading one of those clips through **Video** in the app gives 29 breaths per minute against a human-marked 30:
 
 <p><img src="docs/images/video-count.jpg" width="30%" alt="A count from a recorded video" /></p>
 

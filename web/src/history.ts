@@ -13,7 +13,7 @@ export interface HistoryEntry {
   rate: number | null;
   level: Level;
   method: 'camera' | 'tap' | 'none';
-  demo: boolean;
+  practice: boolean;
 }
 
 const KEY = 'pasli.history.v1';
@@ -65,7 +65,7 @@ export function historyShareText(
         minute: '2-digit',
       });
       const what = e.rate === null ? t('history.dangerSign') : t('history.perMin', { rate: e.rate });
-      return `${when}: ${what} (${t(`history.level.${e.level}`)})${e.demo ? ` [${t('common.demo')}]` : ''}`;
+      return `${when}: ${what} (${t(`history.level.${e.level}`)})${e.practice ? ` [${t('common.practice')}]` : ''}`;
     });
   const age = entries.length ? t(`age.${entries[0].ageBand}`) : '';
   return [t('history.shareTitle', { age }), ...lines, t('app.disclaimer')].join('\n');

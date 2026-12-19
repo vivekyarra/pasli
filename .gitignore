@@ -11,3 +11,5 @@ __pycache__/
 samconfig.toml
 .claude/
 .DS_Store
+submission/
+validation/**/*.json

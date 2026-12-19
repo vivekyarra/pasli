@@ -220,7 +220,7 @@ export function ValidateScreen({ onBack }: { onBack: () => void }) {
       <CountingScreen
         key={runKey}
         camera={camRef.current}
-        demo={null}
+        practice={null}
         onComplete={onComplete}
         onCancel={() => setRunning(false)}
       />

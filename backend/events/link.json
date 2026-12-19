@@ -1,6 +1,0 @@
-{
-  "routeKey": "POST /link",
-  "rawPath": "/link",
-  "requestContext": { "http": { "method": "POST" } },
-  "body": "{\"code\":\"ASHA01\",\"familyId\":\"fam_demo_001\",\"consent\":true}"
-}

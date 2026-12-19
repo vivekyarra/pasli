@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Seed a deployed Pasli stack with one ASHA worker and her ANM (nurse).
+"""Variant a deployed Pasli stack with one ASHA worker and her ANM (nurse).
 
 Creates, idempotently:
   * the ASHA and ANM profile items in DynamoDB (with the link code index), and
   * a Cognito user for each, with a permanent password.
 
 Usage:
-  python backend/scripts/seed.py --stack-name pasli \
+  python backend/scripts/add_workers.py --stack-name pasli \
       --asha-phone 98XXXXXXXX --anm-phone 98XXXXXXXX --password 'ChooseOne123'
 
 Use the team's own phone numbers: SNS sends the alert SMS to them.
 The password is never stored by this script; pass it on the command line or
-set PASLI_SEED_PASSWORD.
+set PASLI_WORKER_PASSWORD.
 """
 from __future__ import annotations
 
@@ -57,7 +57,7 @@ def main() -> int:
     ap.add_argument("--region", default=None)
     ap.add_argument("--asha-phone", required=True)
     ap.add_argument("--anm-phone", required=True)
-    ap.add_argument("--password", default=os.environ.get("PASLI_SEED_PASSWORD"))
+    ap.add_argument("--password", default=os.environ.get("PASLI_WORKER_PASSWORD"))
     ap.add_argument("--code", default="ASHA01", help="6-character code families use to link")
     ap.add_argument("--asha-name", default="Sunita Devi")
     ap.add_argument("--asha-name-hi", default="सुनीता देवी")

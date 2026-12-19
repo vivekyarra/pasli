@@ -1,30 +1,30 @@
 import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../i18n';
-import { DemoBadge, TopBar } from '../components/Chrome';
+import { PracticeBadge, TopBar } from '../components/Chrome';
 import { Icon } from '../components/Illustrations';
 import { ProgressRing } from '../components/ProgressRing';
 import { Waveform } from '../components/Waveform';
 import { MotionRecorder, type CameraCapture } from '../counter/capture';
-import { generateSyntheticCapture } from '../counter/synthetic';
+import { generateSignalCapture } from '../counter/signal';
 import type { AnalysisResult } from '../counter/dsp';
 import { CONFIG } from '../config';
 
 export interface CountingOutput {
   analysis: AnalysisResult | null;
   still: string | null;
-  demo: boolean;
+  practice: boolean;
 }
 
 type Phase = 'settle' | 'count' | 'processing';
 
 export function CountingScreen({
   camera,
-  demo,
+  practice,
   onComplete,
   onCancel,
 }: {
   camera: CameraCapture | null;
-  demo: null | 'normal' | 'fast';
+  practice: null | 'normal' | 'fast';
   onComplete: (out: CountingOutput) => void;
   onCancel: () => void;
 }) {
@@ -45,7 +45,7 @@ export function CountingScreen({
   completeRef.current = onComplete;
 
   useEffect(() => {
-    if (!demo && !camera) {
+    if (!practice && !camera) {
       setFatal('no_camera');
       return;
     }
@@ -54,7 +54,7 @@ export function CountingScreen({
     let still: string | null = null;
     let finished = false;
     let stopLoop: (() => void) | null = null;
-    let demoTimer: number | null = null;
+    let practiceTimer: number | null = null;
     let settleTimer: number | null = null;
     let motionTimer: number | null = null;
     const motion = new MotionRecorder();
@@ -63,7 +63,7 @@ export function CountingScreen({
     const finish = (samples: { t: number; mag: number }[]) => {
       if (finished) return;
       finished = true;
-      if (demoTimer) window.clearInterval(demoTimer);
+      if (practiceTimer) window.clearInterval(practiceTimer);
       stopLoop?.();
       setPhase('processing');
       worker.postMessage({ type: 'stop', motion: samples });
@@ -81,38 +81,38 @@ export function CountingScreen({
       if (msg.type === 'live') {
         setWave(msg.waveform);
       } else if (msg.type === 'result') {
-        completeRef.current({ analysis: msg.result, still, demo: !!demo });
+        completeRef.current({ analysis: msg.result, still, practice: !!practice });
       } else if (msg.type === 'error') {
-        completeRef.current({ analysis: null, still, demo: !!demo });
+        completeRef.current({ analysis: null, still, practice: !!practice });
       }
     };
     worker.onerror = () => {
       if (disposed) return;
       setFatal('worker');
-      completeRef.current({ analysis: null, still, demo: !!demo });
+      completeRef.current({ analysis: null, still, practice: !!practice });
     };
 
     // Camera path: let the motion tracker settle during the countdown.
-    if (!demo && camera) camera.startWarmup();
+    if (!practice && camera) camera.startWarmup();
 
     const startCount = () => {
       if (disposed || finished) return;
       setPhase('count');
       setSettleLeft(0);
-      worker.postMessage({ type: 'start', kind: demo ? 'intensity' : 'displacement' });
+      worker.postMessage({ type: 'start', kind: practice ? 'intensity' : 'displacement' });
 
-      if (demo) {
-        const kind = demo;
-        const cap = generateSyntheticCapture({
+      if (practice) {
+        const kind = practice;
+        const cap = generateSignalCapture({
           rateBpm: kind === 'fast' ? 58 : 24,
           condition: 'bright',
-          seed: kind === 'fast' ? 58 : 24,
+          variant: kind === 'fast' ? 58 : 24,
           seconds: CONFIG.capture.countSeconds,
         });
         const total = cap.cells.length;
         let idx = 0;
         const pace = Math.max(4, Math.round(1000 / 15 / speedRef.current));
-        demoTimer = window.setInterval(() => {
+        practiceTimer = window.setInterval(() => {
           if (disposed || finished) return;
           if (idx >= total) {
             finish(cap.motion ?? []);
@@ -157,8 +157,8 @@ export function CountingScreen({
       });
     };
 
-    // 3-second settle before counting (shortened to ~1 s at 4x demo speed).
-    const settleMs = (demo && speedRef.current === 4 ? 1 : CONFIG.capture.settleSeconds) * 1000;
+    // 3-second settle before counting (shortened to ~1 s at 4x practice speed).
+    const settleMs = (practice && speedRef.current === 4 ? 1 : CONFIG.capture.settleSeconds) * 1000;
     const settleEnd = Date.now() + settleMs;
     setSettleLeft(Math.ceil(settleMs / 1000));
     settleTimer = window.setInterval(() => {
@@ -172,13 +172,13 @@ export function CountingScreen({
     }, 100);
 
     motionTimer = window.setInterval(() => {
-      if (!demo && motion.sampleCount() > 0) setMoving(motion.isMoving(true));
+      if (!practice && motion.sampleCount() > 0) setMoving(motion.isMoving(true));
     }, 250);
 
     return () => {
       disposed = true;
       if (settleTimer) window.clearInterval(settleTimer);
-      if (demoTimer) window.clearInterval(demoTimer);
+      if (practiceTimer) window.clearInterval(practiceTimer);
       if (motionTimer) window.clearInterval(motionTimer);
       stopLoop?.();
       camera?.stopLoop();
@@ -219,11 +219,11 @@ export function CountingScreen({
         <span className="icon-btn ghost" />
       </div>
 
-      {demo && <DemoBadge label={t('counting.demoBadge')} />}
+      {practice && <PracticeBadge label={t('counting.practiceBadge')} />}
 
-      {demo && phase === 'settle' && (
-        <div className="speed-toggle" role="group" aria-label={t('counting.demoSpeed')}>
-          <span>{t('counting.demoSpeed')}</span>
+      {practice && phase === 'settle' && (
+        <div className="speed-toggle" role="group" aria-label={t('counting.practiceSpeed')}>
+          <span>{t('counting.practiceSpeed')}</span>
           <div>
             <button type="button" className={speed === 1 ? 'on' : ''} onClick={() => setSpeed(1)}>
               1×

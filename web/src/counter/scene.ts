@@ -1,7 +1,7 @@
 /**
- * Optical scene simulator (second validation tier).
+ * Optical scene model (second validation tier).
  *
- * Unlike synthetic.ts, which writes a breathing sinusoid straight into the cell
+ * Unlike signal.ts, which writes a breathing sinusoid straight into the cell
  * intensities, this models what a camera actually sees: a textured blanket
  * (folds + weave) whose chest region shifts by a fraction of a pixel with each
  * breath, per-pixel sensor noise, 8-bit quantisation, and whole-frame brightness
@@ -9,10 +9,10 @@
  * the same MotionExtractor the phone uses, and the whole-frame difference is
  * computed exactly as capture.ts does.
  *
- * It is still a simulation, not a recording of a person.
+ * It is still a model, not a recording of a person.
  */
 import { GRID_COLS, GRID_ROWS, N_CELLS, type CaptureInput, type MotionSample } from './dsp';
-import { mulberry32 } from './synthetic';
+import { mulberry32 } from './signal';
 import { MotionExtractor } from './motion';
 
 export interface SceneOptions {
@@ -33,7 +33,7 @@ export interface SceneOptions {
   irregular?: number;
   seconds?: number;
   fps?: number;
-  seed?: number;
+  variant?: number;
   /** 'motion' (default) = what the phone runs; 'intensity' = the old per-cell brightness mean, kept for comparison */
   extractor?: 'motion' | 'intensity';
   /** internal: motion fit variant, for ablation */
@@ -46,7 +46,7 @@ const H = 120;
 export function generateSceneCapture(o: SceneOptions): CaptureInput {
   const fps = o.fps ?? 15;
   const seconds = o.seconds ?? 30;
-  const rng = mulberry32(o.seed ?? 1);
+  const rng = mulberry32(o.variant ?? 1);
   const gauss = () => {
     let u = 0;
     let v = 0;

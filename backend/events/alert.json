@@ -1,6 +1,0 @@
-{
-  "routeKey": "POST /alerts",
-  "rawPath": "/alerts",
-  "requestContext": { "http": { "method": "POST" } },
-  "body": "{\"id\":\"al_demo_001\",\"familyId\":\"fam_demo_001\",\"ageBand\":\"2_11_months\",\"level\":\"red\",\"dangerSigns\":[],\"readings\":[],\"consent\":true,\"createdAt\":1766100000000,\"demo\":true}"
-}

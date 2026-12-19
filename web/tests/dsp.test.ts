@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { analyzeCapture, bandConcentration, fft, powerSpectrum, thresholdsFromConfig, type AnalysisResult } from '../src/counter/dsp';
-import { generateSyntheticCapture, type Condition } from '../src/counter/synthetic';
+import { generateSignalCapture, type Condition } from '../src/counter/signal';
 import { CONFIG } from '../src/config';
 
 const TH = thresholdsFromConfig(CONFIG);
 
-function run(rateBpm: number, condition: Condition, seed = 1, seconds = 30): AnalysisResult {
-  const cap = generateSyntheticCapture({ rateBpm, condition, seed, seconds });
+function run(rateBpm: number, condition: Condition, variant = 1, seconds = 30): AnalysisResult {
+  const cap = generateSignalCapture({ rateBpm, condition, variant, seconds });
   return analyzeCapture(cap, TH);
 }
 
@@ -51,7 +51,7 @@ describe('FFT and spectral helpers', () => {
   });
 });
 
-describe('breath counter — synthetic paced breathing (adult-proxy signal)', () => {
+describe('breath counter — modelled paced breathing (adult-proxy signal)', () => {
   const rates = [20, 30, 40, 50, 60];
   for (const rate of rates) {
     it(`measures ${rate} bpm in bright conditions within 1 bpm`, () => {
@@ -64,7 +64,7 @@ describe('breath counter — synthetic paced breathing (adult-proxy signal)', ()
     });
   }
 
-  it('accepts dim-room and thick-razai signals at 30 bpm for most seeds', () => {
+  it('accepts dim-room and thick-razai signals at 30 bpm for most variants', () => {
     for (const condition of ['dim', 'razai'] as Condition[]) {
       let accepted = 0;
       let totalError = 0;

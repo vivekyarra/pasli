@@ -1,18 +1,15 @@
 import { useEffect, useState } from 'react';
 import { useI18n, mmss } from '../i18n';
-import { TopBar, LangToggle, DemoBadge, Disclaimer, PlayButton } from '../components/Chrome';
+import { TopBar, LangToggle, PracticeBadge, Disclaimer, PlayButton } from '../components/Chrome';
 import { Icon } from '../components/Illustrations';
 import { Waveform } from '../components/Waveform';
 import { HeatOverlay } from '../components/HeatOverlay';
-import { levelColor, qualityLabelKey, type ResultOutcome } from '../flow';
+import { levelColor, type ResultOutcome } from '../flow';
 import { pickName } from '../api/names';
 import type { LinkInfo } from '../api/types';
 import type { DangerSign } from '../decision/rules';
 import { playVoice, stopVoice } from '../voice';
 
-function fmtRate(v: number | null | undefined): string {
-  return v === null || v === undefined ? '—' : v.toFixed(1);
-}
 
 function waitText(ms: number, t: (k: string) => string): string {
   const sec = Math.ceil(Math.max(0, ms) / 1000);
@@ -90,8 +87,8 @@ export function ResultScreen({
       ? t('result.source.danger')
       : outcome.source === 'tap'
         ? t('result.source.tap')
-        : outcome.demo
-          ? t('result.source.demo')
+        : outcome.practice
+          ? t('result.source.practice')
           : t('result.source.camera');
 
   const ashaName = link ? pickName({ name: link.ashaName, nameHi: link.ashaNameHi }, lang) : '';
@@ -105,7 +102,7 @@ export function ResultScreen({
     <div className={`screen result-screen level-${level}`}>
       <TopBar onBack={onHome} right={<LangToggle />} />
 
-      {outcome.demo && <DemoBadge label={t('result.demoBanner')} />}
+      {outcome.practice && <PracticeBadge label={t('result.practiceBanner')} />}
 
       <section className={`result-hero level-${level}`}>
         <div className="result-glow" aria-hidden="true" />
@@ -233,43 +230,22 @@ export function ResultScreen({
       )}
 
       {analysis && (
-        <>
+        <details className="viz-details">
+          <summary>
+            <Icon name="wave" size={16} />
+            {t('result.details')}
+          </summary>
           <section className="viz-card">
-            <div className="viz-head">
-              <span className="viz-title">
-                <Icon name="wave" size={16} />
-                {t('result.waveformTitle')}
-              </span>
-              <span className="chip chip--teal">
-                {t('result.quality')}: {t(qualityLabelKey(analysis.confidence))}
-              </span>
-            </div>
             <Waveform data={analysis.waveform} height={86} color={levelColor(level)} />
-            <p className="viz-methods">
-              {t('result.methods', { f: fmtRate(analysis.freqRate), t: fmtRate(analysis.timeRate) })}
-            </p>
           </section>
-
           {analysis.heatmap && analysis.heatmap.length >= 192 && (
             <section className="viz-card">
-              <div className="viz-head">
-                <span className="viz-title">
-                  <Icon name="pin" size={16} />
-                  {t('result.heatmapTitle')}
-                </span>
-              </div>
               <div className="heat-wrap">
                 <HeatOverlay heatmap={analysis.heatmap} still={outcome.still} className="heat-result" />
-                <div className="heat-legend" aria-hidden="true">
-                  <span>{t('result.legendLow')}</span>
-                  <span className="heat-bar" />
-                  <span>{t('result.legendHigh')}</span>
-                </div>
               </div>
-              <p className="viz-methods">{t('result.heatmapHint')}</p>
             </section>
           )}
-        </>
+        </details>
       )}
 
       <div className="result-footer">
@@ -293,7 +269,6 @@ export function ResultScreen({
         )}
       </div>
 
-      <p className="footnote center">{t('result.cutoffs')}</p>
       <Disclaimer />
     </div>
   );

@@ -1,6 +1,0 @@
-{
-  "routeKey": "POST /readings",
-  "rawPath": "/readings",
-  "requestContext": { "http": { "method": "POST" } },
-  "body": "{\"id\":\"rd_demo_001\",\"familyId\":\"fam_demo_001\",\"ageBand\":\"2_11_months\",\"createdAt\":1766100000000,\"method\":\"camera\",\"rate\":54,\"level\":\"red\",\"status\":\"fast_confirmed\",\"cutoffBpm\":50,\"dangerSigns\":[],\"waveform\":[0.1,0.4,0.2,-0.3],\"waveformHz\":15}"
-}

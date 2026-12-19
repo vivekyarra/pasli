@@ -134,6 +134,40 @@ export function WinterScene() {
         <circle cx="262" cy="12" r="1.2" />
         <circle cx="378" cy="62" r="0.9" />
       </g>
+      <g className="santa">
+        <g transform="scale(1.45)">
+        <g className="santa-inner">
+          {/* sparkle trail */}
+          <circle className="trail t1" cx="-6" cy="9" r="1" fill="#ffd27a" />
+          <circle className="trail t2" cx="-13" cy="11" r="0.8" fill="#fff4dc" />
+          <circle className="trail t3" cx="-20" cy="10" r="0.7" fill="#ffd27a" />
+          {/* sleigh */}
+          <path d="M0 5h14c1.4 0 2.4 1.2 2.4 2.8S15 11 13 11H4C1.6 11 0 8.6 0 5Z" fill="#c2332a" />
+          <path d="M-1.5 13.4h17c2 0 3.2-1 3.4-2.6" fill="none" stroke="#ffd27a" strokeWidth="1" strokeLinecap="round" />
+          <path d="M3 11v2.4M12 11v2.4" stroke="#ffd27a" strokeWidth="0.8" />
+          {/* sack */}
+          <circle cx="3.6" cy="4.2" r="2.6" fill="#8a5a2b" />
+          {/* Santa */}
+          <circle cx="9.4" cy="4.4" r="2.5" fill="#d63a2f" />
+          <circle cx="10" cy="1.3" r="1.45" fill="#f6d2b8" />
+          <path d="M8.5 0.9c0.5-1.9 2.9-1.9 3.3 0l1.5-0.5-1 1.3Z" fill="#d63a2f" />
+          <circle cx="13.4" cy="0.3" r="0.55" fill="#ffffff" />
+          <path d="M8.7 1.8c0.6 1.1 2 1.1 2.6 0v1.3c-0.8 0.8-1.8 0.8-2.6 0Z" fill="#ffffff" />
+          {/* reins */}
+          <path d="M12 5.2Q26 1.5 44 5.6" fill="none" stroke="#d9b36a" strokeWidth="0.5" />
+          {/* reindeer */}
+          {[24, 37].map((x, i) => (
+            <g key={x} className={`deer d${i}`} transform={`translate(${x} 0)`}>
+              <ellipse cx="4" cy="6.6" rx="4.2" ry="1.9" fill="#7a4a2a" />
+              <circle cx="8.6" cy="4.6" r="1.5" fill="#7a4a2a" />
+              <path d="M1.4 8v3.2M3.2 8.3v3M5.6 8.3v3M7.2 8v3.2" stroke="#7a4a2a" strokeWidth="0.8" strokeLinecap="round" />
+              <path d="M8.6 3.4 8 1.2M8.6 3.4l1.6-1.8M8.2 2.2 7 1.9M9.5 2.4l1.3 0.1" fill="none" stroke="#c9a46b" strokeWidth="0.5" strokeLinecap="round" />
+              {i === 1 && <circle className="nose" cx="10.2" cy="4.8" r="0.7" fill="#ff5a4f" />}
+            </g>
+          ))}
+        </g>
+        </g>
+      </g>
       <path d="M0 92c50-26 110-30 170-12 60 18 120 6 230-22v74H0Z" fill="url(#hillBack)" />
       {PINES.map(([x, y, s], i) => (
         <g key={i} transform={`translate(${x} ${y}) scale(${s})`}>
@@ -161,6 +195,27 @@ export function WinterScene() {
           strokeWidth="1.6"
           strokeLinecap="round"
         />
+      </g>
+      {/* lights on the tallest pine */}
+      <g className="tree-lights">
+        <circle cx="349" cy="52" r="1.3" fill="#ffd27a" />
+        <circle cx="355" cy="60" r="1.2" fill="#cfeaff" />
+        <circle cx="346" cy="66" r="1.2" fill="#fff4dc" />
+        <circle cx="358" cy="72" r="1.3" fill="#ffd27a" />
+        <path d="M352 43.5l1 2.2 2.4 0.3-1.8 1.6 0.5 2.4-2.1-1.2-2.1 1.2 0.5-2.4-1.8-1.6 2.4-0.3Z" fill="#ffd27a" />
+      </g>
+      {/* snowman */}
+      <g transform="translate(150 86)">
+        <circle cx="0" cy="8" r="6" fill="#f4faff" />
+        <circle cx="0" cy="-1" r="4.2" fill="#f4faff" />
+        <path d="M-4.2 2.6h8.4" stroke="#5cbcf5" strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M2.8 3v4" stroke="#5cbcf5" strokeWidth="1.4" strokeLinecap="round" />
+        <rect x="-3.2" y="-7.4" width="6.4" height="3.2" rx="0.6" fill="#2a2030" />
+        <rect x="-4.6" y="-4.6" width="9.2" height="1" rx="0.5" fill="#2a2030" />
+        <circle cx="-1.4" cy="-1.6" r="0.55" fill="#1d2433" />
+        <circle cx="1.4" cy="-1.6" r="0.55" fill="#1d2433" />
+        <path d="M0-0.4l3 0.7-3 0.5Z" fill="#ff9d4d" />
+        <path d="M-5.6 6l-4.4-3M5.6 6l4.4-3" stroke="#6b4a33" strokeWidth="0.8" strokeLinecap="round" />
       </g>
       <path d="M0 108c60-18 120-20 190-8s130 10 210-8v40H0Z" fill="url(#hillFront)" />
     </svg>

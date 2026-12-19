@@ -5,7 +5,6 @@ import { LangToggle } from '../components/Chrome';
 import { FairyLights, SnowCap, Snowflake, WinterScene } from '../components/Winter';
 import { Waveform } from '../components/Waveform';
 import { pickName, pickVillage } from '../api/names';
-import { apiMode } from '../api/client';
 import type { Session } from '../state';
 import { clearHistory, historyShareText, loadHistory, type HistoryEntry } from '../history';
 
@@ -87,17 +86,20 @@ export function HomeScreen({
       <section className="home-hero">
         <SnowCap />
         <div className="hero-glow" aria-hidden="true" />
-        <div className="hero-wave" aria-hidden="true">
-          <Waveform data={HERO_WAVE} height={66} color="#9bdcff" live />
-        </div>
-        <button type="button" className="btn btn-primary btn-hero" onClick={onCount}>
-          <span className="hero-pulse" aria-hidden="true" />
-          <Icon name="wave" size={30} />
-          <span>{t('home.cta')}</span>
-          <Icon name="arrowRight" size={24} />
+        <button type="button" className="orb" onClick={onCount}>
+          <span className="orb-ring r1" aria-hidden="true" />
+          <span className="orb-ring r2" aria-hidden="true" />
+          <span className="orb-ring r3" aria-hidden="true" />
+          <span className="orb-core">
+            <Icon name="wave" size={40} />
+            <strong>{t('home.cta')}</strong>
+          </span>
         </button>
+        <div className="hero-wave" aria-hidden="true">
+          <Waveform data={HERO_WAVE} height={46} color="#9bdcff" live />
+        </div>
         <p className="hero-note">
-          <Icon name="shield" size={15} /> {t('setup.videoHint')}
+          <Icon name="shield" size={14} /> {t('home.private')}
         </p>
       </section>
 
@@ -161,7 +163,7 @@ export function HomeScreen({
                   <span className="history-level">{t(`history.level.${e.level}`)}</span>
                   <time className="history-time">
                     {new Date(e.at).toLocaleTimeString(lang === 'hi' ? 'hi-IN' : 'en-IN', { hour: '2-digit', minute: '2-digit' })}
-                    {e.demo ? ` · ${t('common.demo')}` : ''}
+                    {e.practice ? ` · ${t('common.practice')}` : ''}
                   </time>
                 </li>
               ))}
@@ -173,31 +175,14 @@ export function HomeScreen({
           </section>
         )}
 
-        <div className="home-chips">
-          <span className={`chip ${online ? 'chip--teal' : 'chip--amber'}`}>
-            <Icon name={online ? 'shield' : 'clock'} size={14} />
-            {online ? t('home.offlineReady') : t('common.offline')}
-          </span>
-          {apiMode === 'demo' && (
-            <button type="button" className="chip chip--muted" onClick={() => (window.location.hash = '#/asha/login')}>
-              {t('common.demo')}
-            </button>
-          )}
-        </div>
-
-        <button type="button" className="row-card row-card--asha" onClick={() => (window.location.hash = '#/asha/login')}>
-          <span className="row-icon blue">
-            <Icon name="bell" size={22} />
-          </span>
-          <span className="row-text">
-            <strong>{t('home.ashaLogin')}</strong>
-          </span>
-          <Icon name="arrowRight" size={20} />
-        </button>
-
-        <button type="button" className="link-btn" onClick={onAbout}>
-          {t('home.about')}
-        </button>
+        {!online && (
+          <div className="home-chips">
+            <span className="chip chip--amber">
+              <Icon name="clock" size={14} />
+              {t('common.offline')}
+            </span>
+          </div>
+        )}
       </div>
 
       <div className="winter-block">
@@ -208,6 +193,16 @@ export function HomeScreen({
         </p>
         <WinterScene />
       </div>
+
+      <nav className="home-links">
+        <a href="#/asha/login">
+          <Icon name="bell" size={15} />
+          {t('home.ashaShort')}
+        </a>
+        <button type="button" onClick={onAbout}>
+          {t('home.about')}
+        </button>
+      </nav>
 
       <footer className="home-footer">
         <Icon name="shield" size={15} />

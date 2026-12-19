@@ -1,5 +1,5 @@
 /**
- * Local demo backend.
+ * Local practice backend.
  *
  * Implements the same API contract as the AWS backend using localStorage, so
  * the full parent -> ASHA -> acknowledge -> outcome -> follow-up loop works
@@ -7,7 +7,7 @@
  * a second tab on the same phone). Used only when VITE_API_URL is not set.
  */
 import { followUpDueDate } from '../decision/rules';
-import { demoAckWindowMs, normalizePhone } from './names';
+import { fastAckWindowMs, normalizePhone } from './names';
 import {
   ApiError,
   type AlertCreatePayload,
@@ -25,7 +25,7 @@ import {
   type ReadingRecord,
 } from './types';
 
-const DB_KEY = 'pasli.demo.db.v1';
+const DB_KEY = 'pasli.practice.db.v1';
 
 interface StoredAsha extends AshaProfile {
   password: string;
@@ -45,7 +45,7 @@ interface StoredFollowup extends FollowUpRecord {
   ashaId: string;
 }
 
-interface DemoDb {
+interface PracticeDb {
   version: 1;
   ashas: StoredAsha[];
   links: { ashaId: string; familyId: string; linkedAt: number }[];
@@ -54,7 +54,7 @@ interface DemoDb {
   followups: StoredFollowup[];
 }
 
-const SEED_ASHA: StoredAsha = {
+const FIRST_ASHA: StoredAsha = {
   id: 'asha_sunita',
   name: 'Sunita Devi',
   nameHi: 'सुनीता देवी',
@@ -72,10 +72,10 @@ const SEED_ASHA: StoredAsha = {
   phcPhone: '108',
 };
 
-function seedDb(): DemoDb {
+function initDb(): PracticeDb {
   return {
     version: 1,
-    ashas: [{ ...SEED_ASHA }],
+    ashas: [{ ...FIRST_ASHA }],
     links: [],
     readings: [],
     alerts: [],
@@ -83,11 +83,11 @@ function seedDb(): DemoDb {
   };
 }
 
-function readDb(): DemoDb {
+function readDb(): PracticeDb {
   try {
     const raw = localStorage.getItem(DB_KEY);
     if (raw) {
-      const parsed = JSON.parse(raw) as DemoDb;
+      const parsed = JSON.parse(raw) as PracticeDb;
       if (parsed && parsed.version === 1 && Array.isArray(parsed.ashas) && parsed.ashas.length > 0) {
         parsed.links ??= [];
         parsed.readings ??= [];
@@ -97,15 +97,15 @@ function readDb(): DemoDb {
       }
     }
   } catch {
-    /* fall through to a fresh seed */
+    /* fall through to a fresh variant */
   }
-  const fresh = seedDb();
+  const fresh = initDb();
   writeDb(fresh);
   return fresh;
 }
 
-function writeDb(db: DemoDb): void {
-  // Keep the demo store bounded so localStorage never fills up.
+function writeDb(db: PracticeDb): void {
+  // Keep the practice store bounded so localStorage never fills up.
   if (db.readings.length > 80) db.readings = db.readings.slice(-80);
   if (db.alerts.length > 40) db.alerts = db.alerts.slice(-40);
   if (db.followups.length > 80) db.followups = db.followups.slice(-80);
@@ -121,7 +121,7 @@ function writeDb(db: DemoDb): void {
     try {
       localStorage.setItem(DB_KEY, JSON.stringify(db));
     } catch {
-      /* give up silently; demo data is best-effort */
+      /* give up silently; practice data is best-effort */
     }
   }
 }
@@ -132,7 +132,7 @@ function toProfile(a: StoredAsha): AshaProfile {
 }
 
 function tokenFor(ashaId: string): string {
-  return `demo.${ashaId}`;
+  return `practice.${ashaId}`;
 }
 
 function deriveStatus(a: StoredAlert, now: number): AlertStatus {
@@ -167,12 +167,12 @@ function statusResponse(a: StoredAlert, asha: StoredAsha, now: number): AlertSta
     ackBy: a.ackBy ?? null,
     outcome: a.outcome ?? null,
     outcomeAt: a.outcomeAt ?? null,
-    escalationMode: 'demo',
+    escalationMode: 'fast',
     ackWindowSec,
   };
 }
 
-function addYellowFollowUp(db: DemoDb, reading: ReadingPayload, link: { ashaId: string }): void {
+function addYellowFollowUp(db: PracticeDb, reading: ReadingPayload, link: { ashaId: string }): void {
   if (reading.level !== 'yellow') return;
   const id = `fu_${reading.id}`;
   if (db.followups.some((f) => f.id === id)) return;
@@ -194,13 +194,13 @@ function addYellowFollowUp(db: DemoDb, reading: ReadingPayload, link: { ashaId: 
   });
 }
 
-export class DemoApi implements PasliApi {
-  mode = 'demo' as const;
+export class LocalApi implements PasliApi {
+  mode = 'local' as const;
 
-  private auth(token: string): { db: DemoDb; asha: StoredAsha } {
+  private auth(token: string): { db: PracticeDb; asha: StoredAsha } {
     const db = readDb();
-    if (!token || !token.startsWith('demo.')) throw new ApiError('unauthorized', 'Sign in required', 401);
-    const ashaId = token.slice('demo.'.length);
+    if (!token || !token.startsWith('practice.')) throw new ApiError('unauthorized', 'Sign in required', 401);
+    const ashaId = token.slice('practice.'.length);
     const asha = db.ashas.find((a) => a.id === ashaId);
     if (!asha) throw new ApiError('unauthorized', 'Unknown account', 401);
     return { db, asha };
@@ -269,7 +269,7 @@ export class DemoApi implements PasliApi {
     if (!link) throw new ApiError('not_linked', 'No ASHA linked to this family', 409);
     const asha = db.ashas.find((a) => a.id === link.ashaId);
     if (!asha) throw new ApiError('not_linked', 'Linked ASHA not found', 409);
-    const windowMs = demoAckWindowMs();
+    const windowMs = fastAckWindowMs();
     const createdAt = payload.createdAt || Date.now();
     const alert: StoredAlert = {
       ...payload,
@@ -309,7 +309,7 @@ export class DemoApi implements PasliApi {
       .map((a) => ({
         ...statusResponse(a, asha, now),
         level: a.level,
-        demo: a.demo,
+        practice: a.practice,
       }));
     const alertsById = new Map(alerts.map((a) => [a.id, a]));
     const followups: FollowUpRecord[] = db.followups

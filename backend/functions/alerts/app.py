@@ -21,7 +21,7 @@ from common import (
     to_ddb,
 )
 
-DEMO_ACK_SECONDS = int(os.environ.get("DEMO_ACK_SECONDS", "30"))
+FAST_ACK_SECONDS = int(os.environ.get("FAST_ACK_SECONDS", "30"))
 PROD_ACK_SECONDS = int(os.environ.get("PROD_ACK_SECONDS", "1800"))
 
 
@@ -78,9 +78,9 @@ def _create_alert(body: dict[str, Any]) -> dict[str, Any]:
     asha = from_ddb(asha_item)
 
     created_at = int(body.get("createdAt") or now_ms())
-    is_demo = bool(body.get("demo", False)) or os.environ.get("ESCALATION_MODE") == "demo"
-    escalation_mode = "demo" if is_demo else "production"
-    ack_window_sec = DEMO_ACK_SECONDS if is_demo else PROD_ACK_SECONDS
+    is_practice = bool(body.get("practice", False)) or os.environ.get("ESCALATION_MODE") == "fast"
+    escalation_mode = "fast" if is_practice else "production"
+    ack_window_sec = FAST_ACK_SECONDS if is_practice else PROD_ACK_SECONDS
     ack_deadline = created_at + ack_window_sec * 1000
     anm_deadline = ack_deadline + ack_window_sec * 1000
 
@@ -110,7 +110,7 @@ def _create_alert(body: dict[str, Any]) -> dict[str, Any]:
         "anmDeadline": anm_deadline,
         "escalationMode": escalation_mode,
         "ackWindowSec": ack_window_sec,
-        "demo": bool(body.get("demo", False)),
+        "practice": bool(body.get("practice", False)),
     }
     table.put_item(Item=to_ddb(alert_item))
 

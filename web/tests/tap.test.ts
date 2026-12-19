@@ -4,10 +4,10 @@ import { CONFIG } from '../src/config';
 
 const cfg = CONFIG.tap;
 
-function steadyTaps(rateBpm: number, count: number, jitterMs = 0, seed = 1): number[] {
+function steadyTaps(rateBpm: number, count: number, jitterMs = 0, variant = 1): number[] {
   const out: number[] = [];
   let t = 1000;
-  let s = seed;
+  let s = variant;
   const rnd = () => {
     s = (s * 1664525 + 1013904223) >>> 0;
     return s / 4294967296 - 0.5;

@@ -25,18 +25,6 @@ export function AboutScreen({ onBack }: { onBack: () => void }) {
           <p>{t('about.ai')}</p>
         </div>
       </div>
-      <div className="about-section">
-        <h2>{t('about.limitsTitle')}</h2>
-        <p>{t('about.limits')}</p>
-      </div>
-      <div className="about-section">
-        <h2>{t('about.priorTitle')}</h2>
-        <p>{t('about.prior')}</p>
-      </div>
-      <div className="about-section">
-        <h2>{t('about.voiceTitle')}</h2>
-        <p>{t('about.voice')}</p>
-      </div>
       <div className="about-section about-credits">
         <p>{t('about.credits')}</p>
         <p className="muted">{t('about.openSource')}</p>

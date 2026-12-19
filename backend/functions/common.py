@@ -232,6 +232,6 @@ def strip_alert(item: dict[str, Any]) -> dict[str, Any]:
         "ackWindowSec": item.get("ackWindowSec", 1800),
         "level": item.get("level", "red"),
     }
-    if "demo" in item:
-        out["demo"] = item["demo"]
+    if "practice" in item:
+        out["practice"] = item["practice"]
     return out

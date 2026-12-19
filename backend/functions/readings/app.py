@@ -169,7 +169,7 @@ def _handle_reading(body: dict[str, Any]) -> dict[str, Any]:
         "dangerSigns": body.get("dangerSigns") or [],
         "quality": body.get("quality"),
         "s3Key": s3_key,
-        "demo": bool(body.get("demo", False)),
+        "practice": bool(body.get("practice", False)),
     }
     table.put_item(Item=to_ddb(item))
 

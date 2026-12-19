@@ -3,7 +3,7 @@ import { useI18n } from '../i18n';
 import { api, apiMode } from '../api/client';
 import { ApiError, type AshaProfile } from '../api/types';
 import { LogoMark, Icon } from '../components/Illustrations';
-import { TopBar, LangToggle, DemoBadge, Disclaimer } from '../components/Chrome';
+import { TopBar, LangToggle, PracticeBadge, Disclaimer } from '../components/Chrome';
 import { saveAshaAuth } from '../state';
 
 export function AshaLoginScreen({
@@ -35,7 +35,7 @@ export function AshaLoginScreen({
     }
   };
 
-  const fillDemo = () => {
+  const fillPractice = () => {
     setPhone('9876543210');
     setPassword('pasli123');
     setError(null);
@@ -94,16 +94,16 @@ export function AshaLoginScreen({
         </button>
       </form>
 
-      {apiMode === 'demo' && (
-        <div className="demo-panel">
-          <div className="demo-panel-head">
-            <DemoBadge label={t('common.demo')} />
+      {apiMode === 'local' && (
+        <div className="practice-panel">
+          <div className="practice-panel-head">
+            <PracticeBadge label={t('common.practice')} />
           </div>
-          <p className="demo-panel-hint">{t('ashaLogin.demoHint')}</p>
-          <div className="demo-buttons">
-            <button type="button" className="btn btn-tonal btn-sm" onClick={fillDemo}>
+          <p className="practice-panel-hint">{t('ashaLogin.practiceHint')}</p>
+          <div className="practice-buttons">
+            <button type="button" className="btn btn-tonal btn-sm" onClick={fillPractice}>
               <Icon name="user" size={16} />
-              {t('ashaLogin.fillDemo')}
+              {t('ashaLogin.fillPractice')}
             </button>
           </div>
         </div>

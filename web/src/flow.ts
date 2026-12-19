@@ -4,7 +4,7 @@ import type { AgeBand, DangerSign, Evaluation, Level } from './decision/rules';
 import type { QualityInfo, ReadingPayload } from './api/types';
 
 export type CountMethod = 'camera' | 'tap' | 'none';
-export type ResultSource = 'camera' | 'tap' | 'danger' | 'demo';
+export type ResultSource = 'camera' | 'tap' | 'danger' | 'practice';
 
 export interface ResultOutcome {
   id: string;
@@ -18,7 +18,7 @@ export interface ResultOutcome {
   analysis?: AnalysisResult;
   /** 320x240 JPEG data URL of the single still frame; stays on device */
   still?: string | null;
-  demo: boolean;
+  practice: boolean;
   source: ResultSource;
   previousRate?: number | null;
   /** stored first-count reading when a red alert confirms a previous fast count */
@@ -52,7 +52,7 @@ export function buildReadingPayload(outcome: ResultOutcome, familyId: string): R
     status: outcome.evaluation.status,
     cutoffBpm: outcome.evaluation.cutoffBpm,
     dangerSigns: outcome.dangerSigns,
-    demo: outcome.demo,
+    practice: outcome.practice,
   };
   if (a) {
     payload.quality = qualityFromAnalysis(a);

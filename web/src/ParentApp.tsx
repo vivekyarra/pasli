@@ -42,8 +42,8 @@ type Screen =
 
 type TapOrigin = 'refused' | 'setup';
 
-/** Demo-only shortened second-count wait (labelled; production is 5 minutes). */
-const DEMO_SECOND_COUNT_MS = 20_000;
+/** Practice-only shortened second-count wait (labelled; production is 5 minutes). */
+const PRACTICE_SECOND_COUNT_MS = 20_000;
 
 const FALLBACK_REFUSAL: AnalysisResult = {
   status: 'refused',
@@ -103,12 +103,12 @@ export function ParentApp({
 
   // Count flow state
   const [dangerIndex, setDangerIndex] = useState(0);
-  const [demoKind, setDemoKind] = useState<'normal' | 'fast' | null>(null);
+  const [practiceKind, setPracticeKind] = useState<'normal' | 'fast' | null>(null);
   const [runId, setRunId] = useState(0);
   const [camera, setCamera] = useState<CameraCapture | null>(null);
   const cameraRef = useRef<CameraCapture | null>(null);
   const [outcome, setOutcome] = useState<ResultOutcome | null>(null);
-  const [refused, setRefused] = useState<{ analysis: AnalysisResult; demo: boolean } | null>(null);
+  const [refused, setRefused] = useState<{ analysis: AnalysisResult; practice: boolean } | null>(null);
   const [tapOrigin, setTapOrigin] = useState<TapOrigin>('refused');
 
   // Alert state
@@ -120,7 +120,7 @@ export function ParentApp({
 
   // Link state
   const [linkOrigin, setLinkOrigin] = useState<'home' | 'result'>('home');
-  const [linkSeed, setLinkSeed] = useState(initialCode);
+  const [linkCode, setLinkCode] = useState(initialCode);
 
   // Offline outbox count
   const [pendingCount, setPendingCount] = useState(0);
@@ -193,7 +193,7 @@ export function ParentApp({
       source: ResultSource;
       analysis?: AnalysisResult;
       still?: string | null;
-      demo: boolean;
+      practice: boolean;
     }) => {
       const sess = sessionRef.current;
       const ageBand = sess.ageBand;
@@ -202,7 +202,7 @@ export function ParentApp({
         return;
       }
       const now = Date.now();
-      const secondMinMs = args.demo ? DEMO_SECOND_COUNT_MS : SECOND_COUNT_MIN_MS;
+      const secondMinMs = args.practice ? PRACTICE_SECOND_COUNT_MS : SECOND_COUNT_MIN_MS;
       const prev = previousStillRelevant(sess.previous, now) ? sess.previous : null;
       const evaluation = evaluate({
         ageBand,
@@ -222,7 +222,7 @@ export function ParentApp({
         dangerSigns: [],
         analysis: args.analysis,
         still: args.still ?? null,
-        demo: args.demo,
+        practice: args.practice,
         source: args.source,
         previousRate: prev ? prev.rate : null,
         firstReading: evaluation.status === 'fast_confirmed' && prev?.reading ? prev.reading : null,
@@ -240,7 +240,7 @@ export function ParentApp({
         rate: args.rate,
         level: evaluation.level,
         method: args.method,
-        demo: args.demo,
+        practice: args.practice,
       });
       setSess((s) => ({ ...s, previous: nextPrevious }));
       setOutcome(nextOutcome);
@@ -292,54 +292,54 @@ export function ParentApp({
       rate: null,
       evaluation,
       dangerSigns: [sign],
-      demo: false,
+      practice: false,
       source: 'danger',
       firstReading: null,
     };
     persistReading(buildReadingPayload(dangerOutcome, sess.familyId));
-    addHistory({ id: dangerOutcome.id, at: now, ageBand, rate: null, level: 'red', method: 'none', demo: false });
+    addHistory({ id: dangerOutcome.id, at: now, ageBand, rate: null, level: 'red', method: 'none', practice: false });
     setOutcome(dangerOutcome);
     resetAlertForOutcome();
     setScreen('result');
   };
 
   const handleStartCounting = () => {
-    setDemoKind(null);
+    setPracticeKind(null);
     setRunId((r) => r + 1);
     setScreen('counting');
   };
 
-  const handleDemo = (kind: 'normal' | 'fast') => {
+  const handlePractice = (kind: 'normal' | 'fast') => {
     cameraRef.current?.stopStream();
-    setDemoKind(kind);
+    setPracticeKind(kind);
     setRunId((r) => r + 1);
     setScreen('counting');
   };
 
   const handleCountingComplete = (out: CountingOutput) => {
-    setDemoKind(null);
+    setPracticeKind(null);
     if (!out.analysis || out.analysis.status !== 'ok' || out.analysis.rate === null) {
-      setRefused({ analysis: out.analysis ?? FALLBACK_REFUSAL, demo: out.demo });
+      setRefused({ analysis: out.analysis ?? FALLBACK_REFUSAL, practice: out.practice });
       setScreen('refused');
       return;
     }
     completeRateCount({
       rate: out.analysis.rate,
       method: 'camera',
-      source: out.demo ? 'demo' : 'camera',
+      source: out.practice ? 'practice' : 'camera',
       analysis: out.analysis,
       still: out.still,
-      demo: out.demo,
+      practice: out.practice,
     });
   };
 
   const handleTapComplete = (rate: number) => {
-    completeRateCount({ rate, method: 'tap', source: 'tap', demo: false });
+    completeRateCount({ rate, method: 'tap', source: 'tap', practice: false });
   };
 
   const openLink = (origin: 'home' | 'result') => {
     setLinkOrigin(origin);
-    setLinkSeed('');
+    setLinkCode('');
     setScreen('link');
   };
 
@@ -392,7 +392,7 @@ export function ParentApp({
         readings,
         consent: true,
         createdAt,
-        demo: current.demo,
+        practice: current.practice,
       };
       const res = await submitAlert(payload);
       refreshPending();
@@ -416,7 +416,7 @@ export function ParentApp({
   const linkElement = (
     <LinkScreen
       session={session}
-      initialCode={linkSeed}
+      initialCode={linkCode}
       onLinked={(info) => setSess((s) => ({ ...s, link: info }))}
       onUnlinked={() => setSess((s) => ({ ...s, link: null }))}
       onContinue={continueFromLink}
@@ -441,7 +441,7 @@ export function ParentApp({
         <SetupScreen
           camera={camera}
           onStart={handleStartCounting}
-          onDemo={handleDemo}
+          onPractice={handlePractice}
           onTapFallback={() => {
             setTapOrigin('setup');
             setScreen('tap');
@@ -461,11 +461,11 @@ export function ParentApp({
       content = (
         <CountingScreen
           key={runId}
-          camera={demoKind ? null : camera}
-          demo={demoKind}
+          camera={practiceKind ? null : camera}
+          practice={practiceKind}
           onComplete={handleCountingComplete}
           onCancel={() => {
-            setDemoKind(null);
+            setPracticeKind(null);
             setScreen('setup');
           }}
         />
@@ -512,7 +512,7 @@ export function ParentApp({
       content = refused ? (
         <RefusedScreen
           analysis={refused.analysis}
-          demo={refused.demo}
+          practice={refused.practice}
           onRetry={() => setScreen('setup')}
           onTap={() => {
             setTapOrigin('refused');

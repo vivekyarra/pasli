@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useI18n } from '../i18n';
-import { TopBar, DemoBadge } from '../components/Chrome';
+import { TopBar } from '../components/Chrome';
 import { Icon, PlacementIllustration } from '../components/Illustrations';
 import { requestMotionPermission, type CameraCapture } from '../counter/capture';
 import { CONFIG } from '../config';
@@ -11,13 +11,13 @@ type CamState = 'starting' | 'ready' | 'error';
 export function SetupScreen({
   camera,
   onStart,
-  onDemo,
+  onPractice,
   onTapFallback,
   onBack,
 }: {
   camera: CameraCapture;
   onStart: (info: { dark: boolean; motionGranted: boolean }) => void;
-  onDemo: (kind: 'normal' | 'fast') => void;
+  onPractice: (kind: 'normal' | 'fast') => void;
   onTapFallback: () => void;
   onBack: () => void;
 }) {
@@ -105,20 +105,20 @@ export function SetupScreen({
 
       <div className="placement-card">
         <PlacementIllustration />
-        <ol className="steps">
-          <li>
-            <span className="step-n">1</span>
-            <span>{t('setup.step1')}</span>
-          </li>
-          <li>
-            <span className="step-n">2</span>
-            <span>{t('setup.step2')}</span>
-          </li>
-          <li>
-            <span className="step-n">3</span>
-            <span>{t('setup.step3')}</span>
-          </li>
-        </ol>
+        <div className="tip-row">
+          <span className="chip">
+            <Icon name="pin" size={14} />
+            {t('setup.tip1')}
+          </span>
+          <span className="chip">
+            <Icon name="baby" size={14} />
+            {t('setup.tip2')}
+          </span>
+          <span className="chip">
+            <Icon name="torch" size={14} />
+            {t('setup.tip3')}
+          </span>
+        </div>
       </div>
 
       <div className="preview-wrap">
@@ -140,7 +140,7 @@ export function SetupScreen({
               </button>
               <button type="button" className="btn btn-ghost btn-sm" onClick={onTapFallback}>
                 <Icon name="hand" size={16} />
-                {t('setup.demoTap')}
+                {t('setup.practiceTap')}
               </button>
             </div>
           )}
@@ -191,28 +191,23 @@ export function SetupScreen({
           <span>{t('setup.start')}</span>
           <Icon name="arrowRight" size={22} />
         </button>
-        <p className="fine-print">
-          <Icon name="shield" size={14} /> {t('setup.videoHint')}
-        </p>
       </div>
 
-      <div className="demo-panel">
-        <div className="demo-panel-head">
-          <DemoBadge label={t('common.demo')} />
-          <strong>{t('setup.demoTitle')}</strong>
-        </div>
-        <p className="demo-panel-hint">{t('setup.demoHint')}</p>
-        <div className="demo-buttons">
-          <button type="button" className="btn btn-tonal btn-sm" onClick={() => onDemo('normal')}>
-            <Icon name="wave" size={18} />
-            {t('setup.demoNormal')}
+      <details className="practice">
+        <summary>
+          <Icon name="wave" size={16} />
+          {t('setup.practiceTitle')}
+        </summary>
+        <p className="practice-hint">{t('setup.practiceHint')}</p>
+        <div className="practice-buttons">
+          <button type="button" className="btn btn-tonal btn-sm" onClick={() => onPractice('normal')}>
+            {t('setup.practiceNormal')}
           </button>
-          <button type="button" className="btn btn-tonal btn-sm" onClick={() => onDemo('fast')}>
-            <Icon name="wave" size={18} />
-            {t('setup.demoFast')}
+          <button type="button" className="btn btn-tonal btn-sm" onClick={() => onPractice('fast')}>
+            {t('setup.practiceFast')}
           </button>
         </div>
-      </div>
+      </details>
 
       <button type="button" className="link-btn tap-fallback-link" onClick={onTapFallback}>
         <Icon name="hand" size={16} />

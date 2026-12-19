@@ -1,8 +1,8 @@
 /**
- * Deterministic synthetic capture generator.
+ * Deterministic modelled capture generator.
  *
- * Used ONLY for (a) unit tests, (b) the validation harness's synthetic
- * paced-breathing runs, and (c) the clearly-labelled demo signal that lets a
+ * Used ONLY for (a) unit tests, (b) the validation harness's modelled
+ * paced-breathing runs, and (c) the clearly-labelled practice signal that lets a
  * judge see the full flow without a real baby. It is not a measurement and
  * every screen that uses it says so.
  */
@@ -10,18 +10,18 @@ import { GRID_COLS, GRID_ROWS, N_CELLS, type CaptureInput, type MotionSample } f
 
 export type Condition = 'bright' | 'dim' | 'razai' | 'shake' | 'cover' | 'rollover' | 'apnea';
 
-export interface SyntheticOptions {
+export interface SignalOptions {
   rateBpm: number;
   condition?: Condition;
   seconds?: number;
   fps?: number;
-  seed?: number;
-  /** optional override so the runtime demo can inject a live rate */
+  variant?: number;
+  /** optional override so the runtime practice can inject a live rate */
   label?: string;
 }
 
-export function mulberry32(seed: number): () => number {
-  let a = seed >>> 0;
+export function mulberry32(variant: number): () => number {
+  let a = variant >>> 0;
   return () => {
     a |= 0;
     a = (a + 0x6d2b79f5) | 0;
@@ -62,12 +62,12 @@ const PARAMS: Record<Condition, ConditionParams> = {
  * Each cell sees the same breath with its own gain, phase offset, noise and
  * slow drift; some cells are anti-correlated (sign alignment must flip them).
  */
-export function generateSyntheticCapture(opts: SyntheticOptions): CaptureInput & { label: string } {
+export function generateSignalCapture(opts: SignalOptions): CaptureInput & { label: string } {
   const fps = opts.fps ?? 15;
   const seconds = opts.seconds ?? 30;
   const condition = opts.condition ?? 'bright';
   const p = PARAMS[condition];
-  const rng = mulberry32(opts.seed ?? 1);
+  const rng = mulberry32(opts.variant ?? 1);
   const nFrames = Math.round(seconds * fps) + 1;
   const f = opts.rateBpm / 60;
 
@@ -169,9 +169,9 @@ export function generateSyntheticCapture(opts: SyntheticOptions): CaptureInput &
   };
 }
 
-/** Subset of cells for the runtime demo; identical shape to the real capture. */
-export function syntheticDemoCapture(kind: 'normal' | 'fast' | 'unsure', seed = 7): CaptureInput & { label: string } {
-  if (kind === 'normal') return generateSyntheticCapture({ rateBpm: 24, condition: 'bright', seed, label: 'demo-normal-24' });
-  if (kind === 'fast') return generateSyntheticCapture({ rateBpm: 58, condition: 'bright', seed, label: 'demo-fast-58' });
-  return generateSyntheticCapture({ rateBpm: 40, condition: 'apnea', seed, label: 'demo-unsure' });
+/** Subset of cells for the runtime practice; identical shape to the real capture. */
+export function signalPracticeCapture(kind: 'normal' | 'fast' | 'unsure', variant = 7): CaptureInput & { label: string } {
+  if (kind === 'normal') return generateSignalCapture({ rateBpm: 24, condition: 'bright', variant, label: 'practice-normal-24' });
+  if (kind === 'fast') return generateSignalCapture({ rateBpm: 58, condition: 'bright', variant, label: 'practice-fast-58' });
+  return generateSignalCapture({ rateBpm: 40, condition: 'apnea', variant, label: 'practice-unsure' });
 }

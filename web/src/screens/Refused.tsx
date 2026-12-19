@@ -1,19 +1,19 @@
 import { useEffect } from 'react';
 import { useI18n } from '../i18n';
-import { TopBar, DemoBadge, Disclaimer } from '../components/Chrome';
+import { TopBar, PracticeBadge, Disclaimer } from '../components/Chrome';
 import { Icon, RefusalArt } from '../components/Illustrations';
 import { playVoice, stopVoice } from '../voice';
 import type { AnalysisResult } from '../counter/dsp';
 
 export function RefusedScreen({
   analysis,
-  demo,
+  practice,
   onRetry,
   onTap,
   onHome,
 }: {
   analysis: AnalysisResult;
-  demo: boolean;
+  practice: boolean;
   onRetry: () => void;
   onTap: () => void;
   onHome: () => void;
@@ -29,7 +29,7 @@ export function RefusedScreen({
   return (
     <div className="screen refused-screen">
       <TopBar onBack={onHome} />
-      {demo && <DemoBadge label={t('refused.demo')} />}
+      {practice && <PracticeBadge label={t('refused.practice')} />}
       <div className="refused-main">
         <RefusalArt reason={reason} />
         <h1 className="h1">{t('refused.title')}</h1>

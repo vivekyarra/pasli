@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import { useI18n, agoLabel, formatTime } from '../i18n';
-import { TopBar, LangToggle, DemoBadge, Disclaimer } from '../components/Chrome';
+import { TopBar, LangToggle, PracticeBadge, Disclaimer } from '../components/Chrome';
 import { Icon } from '../components/Illustrations';
 import { Waveform } from '../components/Waveform';
 import { HeatOverlay } from '../components/HeatOverlay';
@@ -316,7 +316,7 @@ export function AshaDashboardScreen({
       </header>
 
       <div className="asha-notes">
-        {apiMode === 'demo' && <DemoBadge label={t('asha.demoNote')} />}
+        {apiMode === 'local' && <PracticeBadge label={t('asha.practiceNote')} />}
         <button type="button" className="chip chip--muted chip--btn" onClick={() => void load()}>
           <Icon name="refresh" size={13} />
           {t('asha.live')}

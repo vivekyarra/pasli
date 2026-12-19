@@ -1,0 +1,338 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Pasli — contactless infant breath counter backend (API Gateway, Lambda, DynamoDB, S3, Step Functions, Cognito, SNS, EventBridge Scheduler)
+
+Parameters:
+  EscalationMode:
+    Type: String
+    Default: demo
+    AllowedValues:
+      - demo
+      - production
+    Description: Use demo (30s ack window) or production (30m ack window) escalation timeouts.
+  CorsOrigin:
+    Type: String
+    Default: '*'
+    Description: Allowed CORS origin for the Amplify-hosted PWA.
+
+Globals:
+  Function:
+    Runtime: python3.13
+    Timeout: 15
+    MemorySize: 256
+    CodeUri: functions/
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref PasliTable
+        BUCKET_NAME: !Ref ReadingsBucket
+        ESCALATION_MODE: !Ref EscalationMode
+        DEMO_ACK_SECONDS: '30'
+        PROD_ACK_SECONDS: '1800'
+        FOLLOW_UP_DAYS: '3'
+        MAX_WAVEFORM_POINTS: '600'
+
+Resources:
+  PasliTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+        - AttributeName: GSI1PK
+          AttributeType: S
+        - AttributeName: GSI2PK
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: GSI1
+          KeySchema:
+            - AttributeName: GSI1PK
+              KeyType: HASH
+          Projection:
+            ProjectionType: ALL
+        - IndexName: GSI2
+          KeySchema:
+            - AttributeName: GSI2PK
+              KeyType: HASH
+          Projection:
+            ProjectionType: ALL
+
+  ReadingsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpireReadings90Days
+            Status: Enabled
+            ExpirationInDays: 90
+
+  AshaUserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: !Sub '${AWS::StackName}-asha-pool'
+      UsernameAttributes:
+        - phone_number
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 8
+          RequireLowercase: true
+          RequireNumbers: true
+          RequireSymbols: false
+          RequireUppercase: false
+      Schema:
+        - Name: phone_number
+          Required: true
+          Mutable: true
+        - Name: ashaId
+          AttributeDataType: String
+          Mutable: true
+
+  AshaUserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref AshaUserPool
+      ClientName: !Sub '${AWS::StackName}-web'
+      GenerateSecret: false
+      ExplicitAuthFlows:
+        - ALLOW_USER_PASSWORD_AUTH
+        - ALLOW_REFRESH_TOKEN_AUTH
+        - ALLOW_USER_SRP_AUTH
+
+  PasliHttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins:
+          - !Ref CorsOrigin
+        AllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+        AllowHeaders:
+          - content-type
+          - authorization
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 50
+        ThrottlingRateLimit: 25
+      Auth:
+        Authorizers:
+          CognitoAuthorizer:
+            IdentitySource: $request.header.Authorization
+            JwtConfiguration:
+              issuer: !Sub 'https://cognito-idp.${AWS::Region}.amazonaws.com/${AshaUserPool}'
+              audience:
+                - !Ref AshaUserPoolClient
+
+  ReadingsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: readings.app.handler
+      Description: Family link by ASHA code and breath-count reading ingestion
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref PasliTable
+        - S3WritePolicy:
+            BucketName: !Ref ReadingsBucket
+      Events:
+        LinkFamily:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref PasliHttpApi
+            Path: /link
+            Method: POST
+        SaveReading:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref PasliHttpApi
+            Path: /readings
+            Method: POST
+
+  AlertsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: alerts.app.handler
+      Description: Red alert creation and parent status polling
+      Environment:
+        Variables:
+          STATE_MACHINE_ARN: !Ref EscalationStateMachine
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref PasliTable
+        - StepFunctionsExecutionPolicy:
+            StateMachineName: !GetAtt EscalationStateMachine.Name
+      Events:
+        CreateAlert:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref PasliHttpApi
+            Path: /alerts
+            Method: POST
+        GetAlertStatus:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref PasliHttpApi
+            Path: /alerts/{id}/status
+            Method: GET
+
+  AshaFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: asha.app.handler
+      Description: Cognito-authenticated ASHA dashboard, alert ack, and outcome recording
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref PasliTable
+        - Statement:
+            - Effect: Allow
+              Action:
+                - states:SendTaskSuccess
+              Resource: '*'
+      Events:
+        GetMe:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref PasliHttpApi
+            Path: /asha/me
+            Method: GET
+            Auth:
+              Authorizer: CognitoAuthorizer
+        ListAlerts:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref PasliHttpApi
+            Path: /asha/alerts
+            Method: GET
+            Auth:
+              Authorizer: CognitoAuthorizer
+        ListFollowups:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref PasliHttpApi
+            Path: /asha/followups
+            Method: GET
+            Auth:
+              Authorizer: CognitoAuthorizer
+        AckAlert:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref PasliHttpApi
+            Path: /alerts/{id}/ack
+            Method: POST
+            Auth:
+              Authorizer: CognitoAuthorizer
+        RecordOutcome:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref PasliHttpApi
+            Path: /alerts/{id}/outcome
+            Method: POST
+            Auth:
+              Authorizer: CognitoAuthorizer
+
+  SchedulerInvokeRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: scheduler.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: InvokeEscalationLambda
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: lambda:InvokeFunction
+                Resource: !Sub 'arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:${AWS::StackName}-escalation*'
+
+  EscalationFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub '${AWS::StackName}-escalation'
+      Handler: escalation.app.handler
+      Description: Step Functions escalation tasks (SMS via SNS) and day-3 EventBridge follow-ups
+      Environment:
+        Variables:
+          SCHEDULER_ROLE_ARN: !GetAtt SchedulerInvokeRole.Arn
+          SELF_FUNCTION_ARN: !Sub 'arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:${AWS::StackName}-escalation'
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref PasliTable
+        - Statement:
+            - Effect: Allow
+              Action:
+                - sns:Publish
+              Resource: '*'
+            - Effect: Allow
+              Action:
+                - scheduler:CreateSchedule
+              Resource: '*'
+            - Effect: Allow
+              Action:
+                - iam:PassRole
+              Resource: !GetAtt SchedulerInvokeRole.Arn
+
+  EscalationStateMachine:
+    Type: AWS::Serverless::StateMachine
+    Properties:
+      DefinitionUri: statemachine/escalation.asl.json
+      DefinitionSubstitutions:
+        EscalationFunctionArn: !GetAtt EscalationFunction.Arn
+      Policies:
+        - LambdaInvokePolicy:
+            FunctionName: !Ref EscalationFunction
+
+  EscalationFailedAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: Pasli escalation state machine had one or more failed executions
+      Namespace: AWS/States
+      MetricName: ExecutionsFailed
+      Dimensions:
+        - Name: StateMachineArn
+          Value: !Ref EscalationStateMachine
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+
+Outputs:
+  ApiUrl:
+    Description: HTTP API base URL (set as VITE_API_URL in web/.env)
+    Value: !Sub 'https://${PasliHttpApi}.execute-api.${AWS::Region}.amazonaws.com'
+  CognitoClientId:
+    Description: Cognito App Client ID (set as VITE_COGNITO_CLIENT_ID in web/.env)
+    Value: !Ref AshaUserPoolClient
+  UserPoolId:
+    Description: Cognito User Pool ID
+    Value: !Ref AshaUserPool
+  TableName:
+    Description: DynamoDB single table name
+    Value: !Ref PasliTable
+  BucketName:
+    Description: S3 bucket for waveform JSON and overlay PNGs
+    Value: !Ref ReadingsBucket
+  StateMachineArn:
+    Description: Step Functions escalation state machine ARN
+    Value: !Ref EscalationStateMachine

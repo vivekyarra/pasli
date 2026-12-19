@@ -304,5 +304,10 @@
   "setup.tip1": "30 सेमी दूर",
   "setup.tip2": "बच्चा शांत",
   "setup.tip3": "अँधेरा हो तो टॉर्च",
-  "result.details": "साँस की लहर देखें"
+  "result.details": "साँस की लहर देखें",
+  "setup.useVideo": "वीडियो",
+  "setup.videoShort": "वीडियो छोटा है। कम से कम 25 सेकंड का हो।",
+  "setup.videoUnreadable": "यह वीडियो नहीं खुला। दूसरा चुनें।",
+  "result.source.video": "वीडियो से गिनती",
+  "setup.useCamera": "कैमरा"
 }

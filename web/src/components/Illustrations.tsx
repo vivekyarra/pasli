@@ -197,6 +197,9 @@ export function PlacementIllustration() {
 /* ------------------------------------------------------------------ */
 
 export type IconName =
+  
+  | 'camera'
+  | 'upload'
   | 'arrowLeft'
   | 'arrowRight'
   | 'check'
@@ -225,6 +228,19 @@ const ICON_PATHS: Record<IconName, ReactNode> = {
   arrowLeft: <path d="M15 18l-6-6 6-6M9 12h12" />,
   arrowRight: <path d="M9 6l6 6-6 6M15 12H3" />,
   check: <path d="M4 12.5l5 5L20 6.5" />,
+  camera: (
+    <>
+      <path d="M4 8h3l1.5-2.2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" />
+      <circle cx="12" cy="13.2" r="3.4" />
+    </>
+  ),
+  upload: (
+    <>
+      <path d="M12 15V4" />
+      <path d="m7.5 8.5 4.5-4.5 4.5 4.5" />
+      <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+    </>
+  ),
   bell: (
     <>
       <path d="M6 16V11a6 6 0 1112 0v5l1.5 2h-15L6 16Z" />

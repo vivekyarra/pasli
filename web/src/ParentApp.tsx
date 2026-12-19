@@ -105,6 +105,8 @@ export function ParentApp({
   const [dangerIndex, setDangerIndex] = useState(0);
   const [practiceKind, setPracticeKind] = useState<'normal' | 'fast' | null>(null);
   const [runId, setRunId] = useState(0);
+  const [fromFile, setFromFile] = useState(false);
+  const [videoError, setVideoError] = useState<'short' | 'unreadable' | null>(null);
   const [camera, setCamera] = useState<CameraCapture | null>(null);
   const cameraRef = useRef<CameraCapture | null>(null);
   const [outcome, setOutcome] = useState<ResultOutcome | null>(null);
@@ -304,12 +306,30 @@ export function ParentApp({
   };
 
   const handleStartCounting = () => {
+    setFromFile(false);
     setPracticeKind(null);
     setRunId((r) => r + 1);
     setScreen('counting');
   };
 
+  /** Count from a video the parent recorded earlier (decoded on this phone, never uploaded). */
+  const handleUseVideo = async (file: File) => {
+    const cam = ensureCamera();
+    if (!cam) return;
+    try {
+      await cam.startFile(file);
+      setVideoError(null);
+      setPracticeKind(null);
+      setFromFile(true);
+      setRunId((r) => r + 1);
+      setScreen('counting');
+    } catch (err) {
+      setVideoError(err instanceof Error && err.message === 'video_too_short' ? 'short' : 'unreadable');
+    }
+  };
+
   const handlePractice = (kind: 'normal' | 'fast') => {
+    setFromFile(false);
     cameraRef.current?.stopStream();
     setPracticeKind(kind);
     setRunId((r) => r + 1);
@@ -326,7 +346,7 @@ export function ParentApp({
     completeRateCount({
       rate: out.analysis.rate,
       method: 'camera',
-      source: out.practice ? 'practice' : 'camera',
+      source: out.practice ? 'practice' : fromFile ? 'video' : 'camera',
       analysis: out.analysis,
       still: out.still,
       practice: out.practice,
@@ -442,6 +462,8 @@ export function ParentApp({
           camera={camera}
           onStart={handleStartCounting}
           onPractice={handlePractice}
+          onUseVideo={(file) => void handleUseVideo(file)}
+          videoError={videoError}
           onTapFallback={() => {
             setTapOrigin('setup');
             setScreen('tap');

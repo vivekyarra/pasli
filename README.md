@@ -9,7 +9,7 @@ Built for **Winter Hacks 2026** (WeMakeDevs × AWS Builder Center). A breath cou
 | | |
 |---|---|
 | **Live app** | https://main.drcqn8u9jalgh.amplifyapp.com (open on a phone) |
-| **Try it in 30 seconds** | Count breaths → pick an age → **Practice run** |
+| **Try it in 30 seconds** | Count breaths → pick an age → **Practice run**, or tap **Video** to use a clip |
 | **ASHA dashboard** | `/#/asha` (Cognito sign-in) |
 | **Accuracy reports** | [`validation/`](validation/) |
 
@@ -48,6 +48,7 @@ Prop the phone 30 cm away. Thirty seconds later there is a number, a colour and 
 - **Danger signs first.** Five picture questions. Any "yes" is red at once.
 - **Two counts before red.** Crying raises the rate, so one fast count is yellow and asks for a second.
 - **Answers only when sure.** If the phone moved or the room is too dark, Pasli says so and offers a tap-along counter.
+- **Camera or video.** Count live, or pick a clip you already recorded. Either way it is read on the phone and never uploaded.
 - **Recent counts.** The last results stay on the phone and share to a doctor in one tap.
 
 ### Hand off to a person
@@ -108,6 +109,10 @@ It runs in a Web Worker on the phone (`web/src/counter/`), with no model to down
 ## Results
 
 **Real infants.** On [AIR-125](https://github.com/michaelwwan/air-400), a public research set of infant videos with every breath marked by hand, Pasli gave a count on 28 thirty-second windows. **All 28 were within 2 breaths per minute of the human annotators**, with a mean error of 0.6. Video that refreshes fewer than five times a second is declined by name. Report: [`validation/air125/results.md`](validation/air125/results.md).
+
+The same holds inside the app. Loading one of those clips through **Video** on a phone gives 29 breaths per minute against a human-marked 30:
+
+<p><img src="docs/images/video-count.jpg" width="30%" alt="A count from a recorded video" /></p>
 
 **Bench test, optical scene model.** A textured blanket moving by a fraction of a pixel, with sensor noise and light flicker. Report: [`validation/scene-results.md`](validation/scene-results.md).
 

@@ -298,7 +298,7 @@
   "history.share": "आशा दीदी या डॉक्टर को भेजें",
   "history.copied": "कॉपी हो गया",
   "history.shareTitle": "पसली: साँस की गिनती ({{age}})",
-  "refused.reason.low_frame_rate": "इस रोशनी में कैमरा धीमा है। रोशनी बढ़ाएँ, या टैप करके गिनें।",
+  "refused.reason.low_frame_rate": "तस्वीर ठीक से नहीं बदल रही। रोशनी बढ़ाएँ, या दूसरा वीडियो चुनें।",
   "home.private": "वीडियो फ़ोन में ही रहता है",
   "home.ashaShort": "आशा साइन इन",
   "setup.tip1": "30 सेमी दूर",

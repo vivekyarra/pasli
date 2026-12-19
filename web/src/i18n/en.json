@@ -298,7 +298,7 @@
   "history.share": "Share with ASHA or doctor",
   "history.copied": "Copied",
   "history.shareTitle": "Pasli breath counts ({{age}})",
-  "refused.reason.low_frame_rate": "The camera is too slow in this light. Add light, or count by tapping.",
+  "refused.reason.low_frame_rate": "The picture is not updating smoothly. Add light, or try another video.",
   "home.private": "Video stays on this phone",
   "home.ashaShort": "ASHA sign in",
   "setup.tip1": "30 cm away",

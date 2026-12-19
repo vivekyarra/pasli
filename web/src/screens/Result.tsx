@@ -87,7 +87,9 @@ export function ResultScreen({
       ? t('result.source.danger')
       : outcome.source === 'tap'
         ? t('result.source.tap')
-        : outcome.practice
+        : outcome.source === 'video'
+          ? t('result.source.video')
+          : outcome.practice
           ? t('result.source.practice')
           : t('result.source.camera');
 

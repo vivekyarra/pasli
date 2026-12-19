@@ -92,7 +92,12 @@ export function CountingScreen({
       completeRef.current({ analysis: null, still, practice: !!practice });
     };
 
-    // Camera path: let the motion tracker settle during the countdown.
+    // Camera or video path: let the motion tracker settle during the countdown.
+    const fromFile = !practice && !!camera?.fileMode;
+    const countSeconds = fromFile
+      ? Math.min(CONFIG.capture.countSeconds, Math.floor(camera!.fileDuration - CONFIG.capture.settleSeconds - 0.5))
+      : CONFIG.capture.countSeconds;
+    if (fromFile) void camera!.playFile();
     if (!practice && camera) camera.startWarmup();
 
     const startCount = () => {
@@ -135,10 +140,10 @@ export function CountingScreen({
       const cam = camera!;
       still = cam.grabStill();
       void cam.lockExposure(true);
-      motion.start();
+      if (!fromFile) motion.start(); // a recorded file has no motion-sensor track
       recentDiffs = [];
       stopLoop = cam.startLoop({
-        durationSec: CONFIG.capture.countSeconds,
+        durationSec: countSeconds,
         keepWarm: true,
         onFrame: (f) => {
           worker.postMessage({ type: 'frame', ts: f.ts, cells: f.cells, brightness: f.brightness, diff: f.diff }, [
@@ -151,7 +156,7 @@ export function CountingScreen({
         },
         onProgress: (_elapsed, frac) => {
           setProgress(frac);
-          setSecLeft(Math.max(0, CONFIG.capture.countSeconds - _elapsed));
+          setSecLeft(Math.max(0, countSeconds - _elapsed));
         },
         onDone: () => finishCamera(),
       });

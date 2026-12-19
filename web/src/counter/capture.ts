@@ -16,6 +16,9 @@ export interface FrameData {
 
 export type Facing = 'environment' | 'user';
 
+/** A recorded video must be at least this long to be counted. */
+export const MIN_FILE_SECONDS = 24;
+
 export class CameraCapture {
   private video: HTMLVideoElement | null = null;
   /** Hidden, always-attached video the pixels are read from. The on-screen preview
@@ -30,6 +33,11 @@ export class CameraCapture {
   private raf = 0;
   private stopLoopFn: (() => void) | null = null;
   facing: Facing = 'environment';
+  /** true while the pixels come from a chosen video file instead of the camera */
+  fileMode = false;
+  /** length of the chosen video in seconds */
+  fileDuration = 0;
+  private fileUrl: string | null = null;
   torchOn = false;
 
   constructor() {
@@ -58,7 +66,7 @@ export class CameraCapture {
 
   isReady(): boolean {
     const v = this.proc;
-    return v.readyState >= 2 && v.videoWidth > 0 && this.hasStream;
+    return v.readyState >= 2 && v.videoWidth > 0 && (this.fileMode || this.hasStream);
   }
 
   async start(video: HTMLVideoElement, facing: Facing = 'environment'): Promise<void> {
@@ -90,6 +98,19 @@ export class CameraCapture {
 
   stopStream(): void {
     this.stopLoop();
+    if (this.fileUrl) {
+      try {
+        this.proc.pause();
+        this.proc.removeAttribute('src');
+        this.proc.load();
+      } catch {
+        /* ignore */
+      }
+      URL.revokeObjectURL(this.fileUrl);
+      this.fileUrl = null;
+    }
+    this.fileMode = false;
+    this.fileDuration = 0;
     if (this.stream) {
       for (const t of this.stream.getTracks()) t.stop();
       this.stream = null;
@@ -105,6 +126,61 @@ export class CameraCapture {
       } catch {
         /* ignore */
       }
+    }
+  }
+
+  /**
+   * Count from a video the parent already recorded. The file is decoded by the
+   * browser on this phone and read exactly like the live camera; it is never
+   * uploaded. Resolves with the video's length in seconds.
+   */
+  async startFile(file: File): Promise<number> {
+    this.stopStream();
+    const v = this.proc;
+    if (!v.isConnected) document.body.appendChild(v);
+    const url = URL.createObjectURL(file);
+    this.fileUrl = url;
+    v.srcObject = null;
+    v.loop = false;
+    v.muted = true;
+    await new Promise<void>((resolve, reject) => {
+      const done = (err?: Error) => {
+        v.removeEventListener('loadeddata', onOk);
+        v.removeEventListener('error', onBad);
+        window.clearTimeout(timer);
+        if (err) reject(err);
+        else resolve();
+      };
+      const onOk = () => done();
+      const onBad = () => done(new Error('video_unreadable'));
+      const timer = window.setTimeout(() => done(new Error('video_unreadable')), 15000);
+      v.addEventListener('loadeddata', onOk);
+      v.addEventListener('error', onBad);
+      v.src = url;
+      v.load();
+    }).catch((err) => {
+      this.stopStream();
+      throw err;
+    });
+    const duration = v.duration;
+    if (!Number.isFinite(duration) || duration < MIN_FILE_SECONDS) {
+      this.stopStream();
+      throw new Error('video_too_short');
+    }
+    this.fileMode = true;
+    this.fileDuration = duration;
+    this.prevGray = null;
+    return duration;
+  }
+
+  /** Start the chosen video from its beginning (called as the settle countdown begins). */
+  async playFile(): Promise<void> {
+    if (!this.fileMode) return;
+    try {
+      this.proc.currentTime = 0;
+      await this.proc.play();
+    } catch {
+      /* the count will be declined if no frames arrive */
     }
   }
 

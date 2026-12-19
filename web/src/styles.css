@@ -3927,3 +3927,77 @@ body {
     transform: translate(250px, 16px);
   }
 }
+
+/* Use a recorded video ------------------------------------------------------ */
+.setup-alt {
+  display: flex;
+  justify-content: center;
+}
+.setup-alt label.link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+/* Setup: two choices, camera or a recorded video ------------------------------ */
+.choice-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.choice {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 132px;
+  padding: 16px 10px;
+  border: 1px solid rgba(190, 225, 255, 0.26);
+  border-radius: 24px;
+  background:
+    radial-gradient(120% 100% at 50% 0%, rgba(155, 220, 255, 0.16), rgba(13, 24, 48, 0.9) 62%);
+  color: var(--text-strong);
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.2s ease, opacity 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.choice:active {
+  transform: scale(0.97);
+}
+.choice:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.choice strong {
+  font-size: 17px;
+  font-weight: 800;
+}
+.choice-icon {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: rgba(155, 220, 255, 0.14);
+  border: 1px solid rgba(190, 225, 255, 0.3);
+  color: var(--frost);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.choice--primary .choice-icon {
+  background: radial-gradient(circle at 34% 26%, #ffffff 0%, #dcf2ff 24%, #8fd0fa 66%, #5fb6ee 100%);
+  border-color: transparent;
+  color: var(--teal-ink);
+  box-shadow:
+    0 14px 30px -12px rgba(92, 188, 245, 0.85),
+    inset 0 2px 0 rgba(255, 255, 255, 0.9);
+  animation: orbBreathe 4.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .choice--primary .choice-icon {
+    animation: none;
+  }
+}

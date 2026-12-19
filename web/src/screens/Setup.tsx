@@ -13,12 +13,16 @@ export function SetupScreen({
   onStart,
   onPractice,
   onTapFallback,
+  onUseVideo,
+  videoError,
   onBack,
 }: {
   camera: CameraCapture;
   onStart: (info: { dark: boolean; motionGranted: boolean }) => void;
   onPractice: (kind: 'normal' | 'fast') => void;
   onTapFallback: () => void;
+  onUseVideo: (file: File) => void;
+  videoError: 'short' | 'unreadable' | null;
   onBack: () => void;
 }) {
   const { t } = useI18n();
@@ -185,13 +189,42 @@ export function SetupScreen({
         </p>
       )}
 
-      <div className="stack setup-actions">
-        <button type="button" className="btn btn-primary btn-lg" disabled={camState !== 'ready' || busy} onClick={() => void handleStart()}>
-          <Icon name="wave" size={24} />
-          <span>{t('setup.start')}</span>
-          <Icon name="arrowRight" size={22} />
+      <div className="choice-row">
+        <button
+          type="button"
+          className="choice choice--primary"
+          disabled={camState !== 'ready' || busy}
+          onClick={() => void handleStart()}
+        >
+          <span className="choice-icon">
+            <Icon name="camera" size={32} />
+          </span>
+          <strong>{t('setup.useCamera')}</strong>
         </button>
+        <label className="choice">
+          <span className="choice-icon">
+            <Icon name="upload" size={32} />
+          </span>
+          <strong>{t('setup.useVideo')}</strong>
+          <input
+            type="file"
+            accept="video/*"
+            hidden
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = '';
+              if (file) onUseVideo(file);
+            }}
+          />
+        </label>
       </div>
+
+      {videoError && (
+        <div className="error-box" role="alert">
+          <Icon name="warning" size={18} />
+          <span>{t(videoError === 'short' ? 'setup.videoShort' : 'setup.videoUnreadable')}</span>
+        </div>
+      )}
 
       <details className="practice">
         <summary>

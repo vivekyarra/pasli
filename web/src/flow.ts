@@ -4,7 +4,7 @@ import type { AgeBand, DangerSign, Evaluation, Level } from './decision/rules';
 import type { QualityInfo, ReadingPayload } from './api/types';
 
 export type CountMethod = 'camera' | 'tap' | 'none';
-export type ResultSource = 'camera' | 'tap' | 'danger' | 'practice';
+export type ResultSource = 'camera' | 'video' | 'tap' | 'danger' | 'practice';
 
 export interface ResultOutcome {
   id: string;

@@ -304,5 +304,10 @@
   "setup.tip1": "30 cm away",
   "setup.tip2": "Baby calm",
   "setup.tip3": "Torch if dim",
-  "result.details": "See the breathing"
+  "result.details": "See the breathing",
+  "setup.useVideo": "Video",
+  "setup.videoShort": "That video is too short. It needs 25 seconds or more.",
+  "setup.videoUnreadable": "Could not open that video. Try another one.",
+  "result.source.video": "Video count",
+  "setup.useCamera": "Camera"
 }

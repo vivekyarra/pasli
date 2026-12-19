@@ -29,51 +29,59 @@ function reset(): void {
 
 function livePreview(): number[] {
   const n = cells.length;
-  if (n < 8) return [];
+  if (n < 12) return [];
   const take = Math.min(n, 150);
   const start = n - take;
   const nCells = cells[0].length;
-  // Flicker-normalised, mean-removed series per cell; show the most active one.
+  const smooth = (src: Float64Array, half: number): Float64Array => {
+    const out = new Float64Array(src.length);
+    for (let i = 0; i < src.length; i++) {
+      let acc = 0;
+      let wsum = 0;
+      for (let k = -half; k <= half; k++) {
+        const j = i + k;
+        if (j < 0 || j >= src.length) continue;
+        const w = half + 1 - Math.abs(k);
+        acc += w * src[j];
+        wsum += w;
+      }
+      out[i] = acc / wsum;
+    }
+    return out;
+  };
+  // Show the channel with the most smooth (breath-like) movement. Each series is
+  // normalised for brightness, eased with a short triangular window so single
+  // frames do not show as steps, and has its slow drift removed.
   let best: Float64Array | null = null;
   let bestVar = -1;
-  for (let c = 0; c < nCells; c += 1) {
-    const ser = new Float64Array(take);
-    let m = 0;
+  for (let c = 0; c < nCells; c++) {
+    const raw = new Float64Array(take);
     for (let i = 0; i < take; i++) {
-      const v = kind === 'intensity' ? cells[start + i][c] / Math.max(1e-6, frameMeans[start + i]) : cells[start + i][c];
-      ser[i] = v;
-      m += v;
+      raw[i] = kind === 'intensity' ? cells[start + i][c] / Math.max(1e-6, frameMeans[start + i]) : cells[start + i][c];
     }
-    m /= take;
+    const eased = smooth(raw, 4);
+    const drift = smooth(eased, 22);
     let va = 0;
     for (let i = 0; i < take; i++) {
-      ser[i] -= m;
-      va += ser[i] * ser[i];
+      eased[i] -= drift[i];
+      va += eased[i] * eased[i];
     }
     if (va > bestVar) {
       bestVar = va;
-      best = ser;
+      best = eased;
     }
   }
   if (!best) return [];
-  // light smoothing (3-tap) so sensor noise does not dominate the preview
-  const raw: number[] = [];
-  for (let i = 0; i < take; i++) {
-    const a = best[Math.max(0, i - 1)];
-    const b2 = best[i];
-    const c2 = best[Math.min(take - 1, i + 1)];
-    raw.push((a + b2 + c2) / 3);
-  }
   let scale = 0;
-  for (const v of raw) scale += v * v;
-  scale = Math.sqrt(scale / raw.length) || 1;
+  for (let i = 0; i < take; i++) scale += best[i] * best[i];
+  scale = Math.sqrt(scale / take) || 1;
   const target = 80;
   const out: number[] = [];
-  if (raw.length <= target) {
-    for (const v of raw) out.push(+(v / scale).toFixed(3));
+  if (take <= target) {
+    for (let i = 0; i < take; i++) out.push(+(best[i] / scale).toFixed(3));
   } else {
-    const step = (raw.length - 1) / (target - 1);
-    for (let k = 0; k < target; k++) out.push(+(raw[Math.round(k * step)] / scale).toFixed(3));
+    const step = (take - 1) / (target - 1);
+    for (let k = 0; k < target; k++) out.push(+(best[Math.round(k * step)] / scale).toFixed(3));
   }
   return out;
 }

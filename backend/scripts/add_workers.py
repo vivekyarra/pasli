@@ -6,7 +6,7 @@ Creates, idempotently:
   * a Cognito user for each, with a permanent password.
 
 Usage:
-  python backend/scripts/add_workers.py --stack-name pasli \
+  python backend/scripts/add_workers.py --stack-name pasli --profile <aws profile> \
       --asha-phone 98XXXXXXXX --anm-phone 98XXXXXXXX --password 'ChooseOne123'
 
 Use the team's own phone numbers: SNS sends the alert SMS to them.
@@ -27,8 +27,8 @@ def e164(phone: str) -> str:
     return f"+91{digits}" if len(digits) == 10 else f"+{digits}"
 
 
-def stack_outputs(stack: str, region: str | None) -> dict[str, str]:
-    cfn = boto3.client("cloudformation", region_name=region)
+def stack_outputs(session: boto3.session.Session, stack: str) -> dict[str, str]:
+    cfn = session.client("cloudformation")
     outs = cfn.describe_stacks(StackName=stack)["Stacks"][0].get("Outputs", [])
     return {o["OutputKey"]: o["OutputValue"] for o in outs}
 
@@ -55,6 +55,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--stack-name", default="pasli")
     ap.add_argument("--region", default=None)
+    ap.add_argument("--profile", default=None, help="AWS CLI profile to use (overrides AWS_PROFILE and AWS_DEFAULT_PROFILE)")
     ap.add_argument("--asha-phone", required=True)
     ap.add_argument("--anm-phone", required=True)
     ap.add_argument("--password", default=os.environ.get("PASLI_WORKER_PASSWORD"))
@@ -73,9 +74,10 @@ def main() -> int:
         print("A password of at least 8 characters (letters and numbers) is required.", file=sys.stderr)
         return 2
 
-    out = stack_outputs(args.stack_name, args.region)
-    table = boto3.resource("dynamodb", region_name=args.region).Table(out["TableName"])
-    idp = boto3.client("cognito-idp", region_name=args.region)
+    session = boto3.session.Session(profile_name=args.profile, region_name=args.region)
+    out = stack_outputs(session, args.stack_name)
+    table = session.resource("dynamodb").Table(out["TableName"])
+    idp = session.client("cognito-idp")
 
     code = args.code.strip().upper()
     asha_id = f"asha_{code.lower()}"
@@ -130,7 +132,7 @@ def main() -> int:
     print("\nDone. Put these in web/.env and rebuild the web app:")
     print(f"  VITE_API_URL={out['ApiUrl']}")
     print(f"  VITE_COGNITO_CLIENT_ID={out['CognitoClientId']}")
-    print(f"  VITE_COGNITO_REGION={boto3.session.Session(region_name=args.region).region_name}")
+    print(f"  VITE_COGNITO_REGION={session.region_name}")
     return 0
 
 

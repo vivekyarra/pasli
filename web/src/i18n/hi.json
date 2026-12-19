@@ -309,5 +309,8 @@
   "setup.videoShort": "वीडियो छोटा है। कम से कम 25 सेकंड का हो।",
   "setup.videoUnreadable": "यह वीडियो नहीं खुला। दूसरा चुनें।",
   "result.source.video": "वीडियो से गिनती",
-  "setup.useCamera": "कैमरा"
+  "setup.useCamera": "कैमरा",
+  "result.share": "आशा दीदी या डॉक्टर को भेजें",
+  "result.shareSaved": "फ़ोन में सहेजा गया",
+  "result.includeVideo": "वीडियो भी भेजें"
 }

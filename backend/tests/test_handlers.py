@@ -21,8 +21,8 @@ from asha import app as asha_app  # noqa: E402
 from escalation import app as escalation_app  # noqa: E402
 
 
-class FakeTable:
-    """Minimal in-memory DynamoDB single-table mock supporting PK/SK, GSI1, GSI2."""
+class MemoryTable:
+    """Minimal in-memory DynamoDB single-table stand-in supporting PK/SK, GSI1, GSI2."""
 
     def __init__(self) -> None:
         self.items: dict[tuple[str, str], dict[str, Any]] = {}
@@ -99,7 +99,7 @@ class FakeTable:
         return {"Items": matched[:limit]}
 
 
-class FakeS3:
+class MemoryS3:
     def __init__(self) -> None:
         self.objects: dict[tuple[str, str], bytes] = {}
 
@@ -107,7 +107,7 @@ class FakeS3:
         self.objects[(Bucket, Key)] = Body
 
 
-class FakeSFN:
+class MemorySFN:
     def __init__(self) -> None:
         self.started: list[dict[str, Any]] = []
         self.acked: list[dict[str, Any]] = []
@@ -127,7 +127,7 @@ class FakeSFN:
         self.acked.append(kwargs)
 
 
-class FakeSNS:
+class MemorySNS:
     def __init__(self) -> None:
         self.messages: list[dict[str, Any]] = []
 
@@ -136,7 +136,7 @@ class FakeSNS:
         return {"MessageId": "msg-1"}
 
 
-class FakeScheduler:
+class MemoryScheduler:
     def __init__(self) -> None:
         self.schedules: list[dict[str, Any]] = []
 
@@ -147,13 +147,13 @@ class FakeScheduler:
 
 @pytest.fixture()
 def env(monkeypatch: pytest.MonkeyPatch):
-    table = FakeTable()
-    s3 = FakeS3()
-    sfn = FakeSFN()
-    sns = FakeSNS()
-    scheduler = FakeScheduler()
+    table = MemoryTable()
+    s3 = MemoryS3()
+    sfn = MemorySFN()
+    sns = MemorySNS()
+    scheduler = MemoryScheduler()
 
-    # Seed ASHA profile
+    # Variant ASHA profile
     table.put_item(
         Item={
             "PK": "ASHA#asha_sunita",
@@ -272,7 +272,7 @@ def test_full_parent_to_asha_ack_outcome_flow(env):
                     "readings": [],
                     "consent": True,
                     "createdAt": 1766100005000,
-                    "demo": True,
+                    "practice": True,
                 }
             ),
         },

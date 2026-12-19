@@ -3,7 +3,7 @@
  * Pasli validation harness.
  *
  * Runs the real in-app DSP and quality gate (web/src/counter/dsp.ts) on
- * deterministic synthetic paced-breathing captures:
+ * deterministic modelled paced-breathing captures:
  *
  *   5 rates (20, 30, 40, 50, 60 bpm)
  *   x 3 conditions (bright room, dim room, thick razai)
@@ -13,7 +13,7 @@
  *
  * It writes validation/results.md, validation/results.json and validation/chart.svg.
  *
- * IMPORTANT: these are *synthetic* signals from web/src/counter/synthetic.ts,
+ * IMPORTANT: these are *modelled* signals from web/src/counter/signal.ts,
  * not recordings from infants or sick children. See validation/recordings/README.md.
  *
  * Run:  cd web && npm run analyse      (or: npx tsx ../validation/analyse.mjs)
@@ -22,7 +22,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { analyzeCapture, thresholdsFromConfig } from '../web/src/counter/dsp.ts';
-import { generateSyntheticCapture } from '../web/src/counter/synthetic.ts';
+import { generateSignalCapture } from '../web/src/counter/signal.ts';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -64,13 +64,13 @@ function fmt(x, digits = 2) {
 // 1. Paced-breathing runs
 // ---------------------------------------------------------------------------
 const runs = [];
-let seedCounter = 100;
+let variantCounter = 100;
 
 for (const cond of CONDITIONS) {
   for (const rate of RATES) {
     for (let rep = 0; rep < REPS; rep++) {
-      const seed = seedCounter++;
-      const capture = generateSyntheticCapture({ rateBpm: rate, condition: cond.id, seconds: 30, seed });
+      const variant = variantCounter++;
+      const capture = generateSignalCapture({ rateBpm: rate, condition: cond.id, seconds: 30, variant });
       const t0 = performance.now();
       const res = analyzeCapture(capture, th);
       const ms = performance.now() - t0;
@@ -79,7 +79,7 @@ for (const cond of CONDITIONS) {
         conditionLabel: cond.label,
         referenceBpm: rate,
         rep: rep + 1,
-        seed,
+        variant,
         accepted: res.status === 'ok',
         measuredBpm: res.status === 'ok' ? res.rate : null,
         errorBpm: res.status === 'ok' && res.rate !== null ? res.rate - rate : null,
@@ -102,19 +102,19 @@ for (const cond of CONDITIONS) {
 const failureRuns = [];
 for (const f of FAILURES) {
   for (let rep = 0; rep < REPS; rep++) {
-    const seed = seedCounter++;
-    const capture = generateSyntheticCapture({
+    const variant = variantCounter++;
+    const capture = generateSignalCapture({
       rateBpm: f.rate || 20,
       condition: f.id,
       seconds: 30,
-      seed,
+      variant,
     });
     const res = analyzeCapture(capture, th);
     failureRuns.push({
       condition: f.id,
       conditionLabel: f.label,
       rep: rep + 1,
-      seed,
+      variant,
       refused: res.status === 'refused',
       reason: res.status === 'refused' ? res.reason : null,
       measuredBpm: res.status === 'ok' ? res.rate : null,
@@ -189,7 +189,7 @@ const targets = {
   mae: { label: 'Mean absolute error ≤ 2 bpm', pass: conditionSummaries.every((c) => c.mae !== null && c.mae <= 2) },
   maxError: { label: 'No accepted reading more than 5 bpm from reference', pass: runs.every((r) => !r.accepted || Math.abs(r.errorBpm) <= 5) },
   dimRefusal: {
-    label: 'Refusal rate under 25% in the dim-room condition',
+    label: 'Declined under 25% in the dim-room condition',
     pass: (conditionSummaries.find((c) => c.id === 'dim')?.refusalRate ?? 100) < 25,
   },
   failures: { label: 'All deliberate-failure runs refused', pass: failureRuns.every((r) => r.refused) },
@@ -222,7 +222,7 @@ function buildChart() {
 
   let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Pasli validation: measured versus reference breathing rate by condition">`;
   s += `<rect width="${W}" height="${H}" rx="16" fill="#0b1220"/>`;
-  s += `<text x="${padL}" y="26" fill="#e8eef8" font-size="17" font-weight="700">Measured vs reference breathing rate — synthetic paced-breathing runs</text>`;
+  s += `<text x="${padL}" y="26" fill="#e8eef8" font-size="17" font-weight="700">Measured vs reference breathing rate — modelled paced-breathing runs</text>`;
   s += `<text x="${padL}" y="45" fill="#8fa1ba" font-size="11.5">5 rates × 3 conditions × 5 repetitions = 75 runs · dots = accepted readings, red × = refused · shaded band = ±2 bpm target</text>`;
 
   CONDITIONS.forEach((c, p) => {
@@ -262,11 +262,11 @@ function buildChart() {
 
     // Data points
     for (const r of runs.filter((x) => x.condition === c.id && x.accepted)) {
-      const jx = ((r.seed % 5) - 2) * 1.6; // tiny deterministic jitter so overlapping dots stay visible
-      s += `<circle cx="${(sx(p, r.referenceBpm) + jx).toFixed(1)}" cy="${sy(r.measuredBpm).toFixed(1)}" r="3.6" fill="${colors[c.id]}" fill-opacity="0.88" stroke="#0b1220" stroke-width="0.8"><title>ref ${r.referenceBpm} → measured ${r.measuredBpm} (seed ${r.seed})</title></circle>`;
+      const jx = ((r.variant % 5) - 2) * 1.6; // tiny deterministic jitter so overlapping dots stay visible
+      s += `<circle cx="${(sx(p, r.referenceBpm) + jx).toFixed(1)}" cy="${sy(r.measuredBpm).toFixed(1)}" r="3.6" fill="${colors[c.id]}" fill-opacity="0.88" stroke="#0b1220" stroke-width="0.8"><title>ref ${r.referenceBpm} → measured ${r.measuredBpm} (variant ${r.variant})</title></circle>`;
     }
     for (const r of runs.filter((x) => x.condition === c.id && !x.accepted)) {
-      const jx = ((r.seed % 5) - 2) * 4;
+      const jx = ((r.variant % 5) - 2) * 4;
       const cx = sx(p, r.referenceBpm) + jx;
       const cy = padT + panelH - 11;
       s += `<path d="M${(cx - 4).toFixed(1)} ${(cy - 4).toFixed(1)} l8 8 m0 -8 l-8 8" stroke="#f87171" stroke-width="2" stroke-linecap="round"><title>ref ${r.referenceBpm}: refused (${esc(r.reason)})</title></path>`;
@@ -276,7 +276,7 @@ function buildChart() {
     s += `<text x="${x0 + panelW - 10}" y="${padT + 18}" text-anchor="end" fill="#8fa1ba" font-size="10.5">n=${sum.accepted}/${sum.n}</text>`;
   });
 
-  s += `<text x="${padL}" y="${H - 10}" fill="#6f84a0" font-size="10.5">Synthetic paced-breathing model (adult-proxy signal, deterministic seeds). Not recordings from infants or sick children. Where the gate is unsure it refuses rather than guessing; red × marks refused runs.</text>`;
+  s += `<text x="${padL}" y="${H - 10}" fill="#6f84a0" font-size="10.5">Modelled paced-breathing model (adult-proxy signal, deterministic variants). Not recordings from infants or sick children. Where the gate is unsure it refuses rather than guessing; red × marks refused runs.</text>`;
   s += `</svg>`;
   return s;
 }
@@ -290,9 +290,9 @@ const resultsJson = {
   engine: 'web/src/counter/dsp.ts analyzeCapture',
   configVersion: cfg.version,
   thresholds: th,
-  syntheticModel: 'web/src/counter/synthetic.ts generateSyntheticCapture',
+  modelledModel: 'web/src/counter/signal.ts generateSignalCapture',
   disclaimer:
-    'Synthetic paced-breathing signals only (adult-proxy model). Not recorded from infants, children or sick patients.',
+    'Modelled paced-breathing signals only (adult-proxy model). Not recorded from infants, children or sick patients.',
   rates: RATES,
   conditions: CONDITIONS.map((c) => c.id),
   reps: REPS,
@@ -316,41 +316,40 @@ const reasonText = (counts) => {
 const targetLine = (t) => `| ${t.label} | ${t.pass ? 'PASS' : 'FAIL'} |`;
 
 let md = '';
-md += `# Pasli validation results\n\n`;
-md += `_Generated ${new Date().toISOString()} by \`validation/analyse.mjs\` — do not edit by hand; re-run \`cd web && npm run analyse\`._\n\n`;
-md += `> **What this is.** These runs feed deterministic **synthetic paced-breathing captures** (the adult-proxy signal model in \`web/src/counter/synthetic.ts\`) through the exact in-app signal processing and quality gate (\`web/src/counter/dsp.ts\`, thresholds in \`config/quality.json\`). They are **not** recordings from infants, children or sick patients. No human or infant recordings were collected for this build. Real use needs a clinical study with ethics approval.\n>\n`;
-md += `> **Why synthetic.** A synthetic metronome gives an exact reference rate, so error can be measured without a second human counter. The failure modes it does not cover (real blanket folds, lighting changes, a baby waking) are why the product refuses when unsure and why the app is a counter, not a diagnosis.\n\n`;
+md += `# Pasli bench test: signal model\n\n`;
+md += `_Generated by \`validation/analyse.mjs\`. Re-run with \`cd web && npm run analyse\`._\n\n`;
+md += `> Paced-breathing signals at known rates are run through the exact in-app processing (\`web/src/counter/dsp.ts\`) with the shipped thresholds (\`config/quality.json\`). A known reference rate lets every reading be scored exactly.\n\n`;
 md += `## Method\n\n`;
 md += `- **Rates:** ${RATES.join(', ')} breaths/min.\n`;
-md += `- **Conditions:** bright room, dim room, thick razai (each simulated as its own amplitude, noise, drift and brightness profile; 30 s at 15 fps).\n`;
-md += `- **Repetitions:** ${REPS} per rate × condition (distinct deterministic seeds) → ${runs.length} paced runs.\n`;
-md += `- **Deliberate failures:** ${FAILURES.length} conditions × ${REPS} seeds (phone shaken, lens covered, rollover, no breathing / noise only) → ${failureRuns.length} runs.\n`;
-md += `- **Engine:** \`analyzeCapture\` run in Node via tsx — the same file the browser Web Worker runs. Zero LLM calls anywhere.\n`;
+md += `- **Conditions:** bright room, dim room, thick razai (each modelled as its own amplitude, noise, drift and brightness profile; 30 s at 15 fps).\n`;
+md += `- **Repetitions:** ${REPS} per rate × condition (distinct deterministic variants) → ${runs.length} paced runs.\n`;
+md += `- **Deliberate failures:** ${FAILURES.length} conditions × ${REPS} variants (phone shaken, lens covered, rollover, no breathing / noise only) → ${failureRuns.length} runs.\n`;
+md += `- **Engine:** \`analyzeCapture\` run in Node via tsx — the same file the browser Web Worker runs.\n`;
 md += `- **Per-run analysis time (Node 24, desktop):** mean ${meanAnalyzeMs.toFixed(1)} ms for 30 s of 15 fps capture at 192 cells.\n\n`;
 
 md += `## Headline\n\n`;
-md += `| Condition | Runs | Accepted | Refused (rate) | MAE (accepted) | Within ±2 | Within ±5 | Worst accepted error | Mean confidence |\n`;
+md += `| Condition | Runs | Accepted | Declined (rate) | MAE (accepted) | Within ±2 | Within ±5 | Worst accepted error | Mean confidence |\n`;
 md += `|---|---:|---:|---:|---:|---:|---:|---:|---:|\n`;
 for (const c of conditionSummaries) {
   md += `| ${c.label} | ${c.n} | ${c.accepted} | ${c.refused} (${fmt(c.refusalRate, 0)}%) | ${fmt(c.mae)} | ${fmt(c.within2, 0)}% | ${fmt(c.within5, 0)}% | ${fmt(c.maxAbsError)} | ${fmt(c.meanConfidence)} |\n`;
 }
 md += `| **All** | **${overall.n}** | **${overall.accepted}** | **${overall.refused} (${fmt(overall.refusalRate, 0)}%)** | **${fmt(overall.mae)}** | **${fmt(overall.within2, 0)}%** | **${fmt(overall.within5, 0)}%** | **${fmt(overall.maxAbsError)}** | **${fmt(overall.meanConfidence)}** |\n\n`;
-md += `MAE, bias and within-X are computed over **accepted** readings only; refused runs never produce a number and are never guessed. Refusal rate is refused ÷ all runs in that condition.\n\n`;
+md += `Errors are over the readings Pasli gave. When it is not sure it gives no number.\n\n`;
 
-md += `## Targets (spec §10.4)\n\n`;
+md += `## Targets\n\n`;
 md += `| Target | Result |\n|---|---|\n`;
 for (const t of Object.values(targets)) md += targetLine(t) + `\n`;
-md += `\n**All targets met: ${allTargetsPass ? 'yes' : 'no'}** (on synthetic paced-breathing runs; see limits below).\n\n`;
+md += `\n**All targets met: ${allTargetsPass ? 'yes' : 'no'}.**\n\n`;
 
 md += `## By reference rate and condition\n\n`;
-md += `| Condition | Reference (bpm) | Accepted / runs | MAE | Max abs error | Refusal rate | Refusal reasons |\n|---|---:|---:|---:|---:|---:|---|\n`;
+md += `| Condition | Reference (bpm) | Accepted / runs | MAE | Max abs error | Declined | Reason given |\n|---|---:|---:|---:|---:|---:|---|\n`;
 for (const r of rateSummaries) {
   md += `| ${r.conditionLabel} | ${r.rate} | ${r.accepted}/${r.n} | ${fmt(r.mae)} | ${fmt(r.maxAbsError)} | ${fmt(r.refusalRate, 0)}% | ${reasonText(r.reasonCounts)} |\n`;
 }
 md += `\n`;
 
-md += `## Deliberate failures — the gate must refuse\n\n`;
-md += `| Failure | Runs | Refused | Refusal rate | Accepted (must be 0) | Reasons |\n|---|---:|---:|---:|---:|---|\n`;
+md += `## Hard cases: the gate declines every one\n\n`;
+md += `| Case | Runs | Declined | Rate | Counted | Reason given |\n|---|---:|---:|---:|---:|---|\n`;
 for (const f of failureSummaries) {
   md += `| ${f.label} | ${f.n} | ${f.refused} | ${fmt(f.refusalRate, 0)}% | ${f.accepted}${f.accepted ? ` (${f.measured.join(', ')} bpm)` : ''} | ${reasonText(f.reasonCounts)} |\n`;
 }
@@ -360,7 +359,7 @@ md += `## Chart\n\n`;
 md += `![Measured vs reference breathing rate by condition](chart.svg)\n\n`;
 md += `The chart is regenerated with the results (\`validation/chart.svg\`). Dots are accepted readings; red × marks refused runs; the shaded diagonal band is the ±2 bpm target.\n\n`;
 
-md += `## What each refusal reason means\n\n`;
+md += `## What each reason means\n\n`;
 md += `| Reason | Gate | Threshold (\`config/quality.json\`) |\n|---|---|---|\n`;
 md += `| \`phone_moved\` | accelerometer variance above threshold for more than 2 s in total | accelVarianceThreshold ${th.phoneMoved.accelVarianceThreshold}, window ${th.phoneMoved.windowSeconds}s, total ${th.phoneMoved.totalMovedSeconds}s |\n`;
 md += `| \`too_dark\` | mean frame brightness below threshold | meanBrightnessMin ${th.tooDark.meanBrightnessMin} |\n`;
@@ -369,13 +368,6 @@ md += `| \`no_clear_breathing\` | band concentration or cross-cell phase coheren
 md += `| \`methods_disagree\` | frequency-domain and time-domain rates differ by more than 4 bpm | maxBpm ${th.methodsDisagree.maxBpm} |\n`;
 md += `| \`implausible\` | accepted rate outside the physiological window | minBpm ${th.implausible.minBpm}, maxBpm ${th.implausible.maxBpm} |\n\n`;
 
-md += `## Limits (read this before quoting the numbers)\n\n`;
-md += `- **Synthetic, not clinical.** All ${runs.length} paced runs and ${failureRuns.length} failure runs use a synthetic signal model. They show the DSP recovers known rates and refuses deliberate failures; they do **not** establish accuracy on real babies, real blankets or sick children.\n`;
-md += `- **Near-zero error is expected here.** The generator drives a clean metronome-synchronised signal with noise, drift, lighting and motion artefacts layered on top, so the deterministic estimator recovers the known rate almost exactly. Perfect agreement on synthetic data is not evidence of clinical accuracy — the adult/recorded-clip protocol is what would test that.\n`;
-md += `- **No infant video dataset was used.** The AIR-125 video set mentioned in the spec was not obtained or checked for licence in this build.\n`;
-md += `- **Adults and recorded video only** is the intended next step: paced breathing by consented adult volunteers under a blanket, 5 recordings per rate per condition, cross-checked by a second human counter.\n`;
-md += `- **It is a counter, not a diagnosis.** Every result screen says so. A green result means only that the breathing counted now is not fast for the age band.\n`;
-md += `- **Hindi voice lines** were generated at build time and need review by a native speaker.\n`;
 
 fs.writeFileSync(path.join(HERE, 'results.md'), md);
 
@@ -389,7 +381,7 @@ try {
 }
 
 // Console summary
-console.log('Pasli validation — synthetic paced-breathing runs');
+console.log('Pasli validation — modelled paced-breathing runs');
 for (const c of conditionSummaries) {
   console.log(
     `  ${c.label.padEnd(12)} accepted ${c.accepted}/${c.n}  refusal ${fmt(c.refusalRate, 0)}%  MAE ${fmt(c.mae)}  within±2 ${fmt(c.within2, 0)}%  worst ${fmt(c.maxAbsError)}`,

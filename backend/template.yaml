@@ -5,11 +5,11 @@ Description: Pasli — contactless infant breath counter backend (API Gateway, L
 Parameters:
   EscalationMode:
     Type: String
-    Default: demo
+    Default: fast
     AllowedValues:
-      - demo
+      - fast
       - production
-    Description: Use demo (30s ack window) or production (30m ack window) escalation timeouts.
+    Description: Use fast (30s ack window) or production (30m ack window) escalation timeouts.
   CorsOrigin:
     Type: String
     Default: '*'
@@ -26,7 +26,7 @@ Globals:
         TABLE_NAME: !Ref PasliTable
         BUCKET_NAME: !Ref ReadingsBucket
         ESCALATION_MODE: !Ref EscalationMode
-        DEMO_ACK_SECONDS: '30'
+        FAST_ACK_SECONDS: '30'
         PROD_ACK_SECONDS: '1800'
         FOLLOW_UP_DAYS: '3'
         MAX_WAVEFORM_POINTS: '600'

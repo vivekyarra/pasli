@@ -29,7 +29,7 @@ function drawBlanket(ctx: CanvasRenderingContext2D, w: number, h: number): void 
   g.addColorStop(1, '#16224a');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, w, h);
-  // Soft blanket folds + a believable sleeping-baby bump (synthetic placeholder).
+  // Soft blanket folds + a believable sleeping-baby bump (modelled placeholder).
   ctx.save();
   ctx.globalAlpha = 0.35;
   for (let i = 0; i < 5; i++) {

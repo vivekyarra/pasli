@@ -50,7 +50,7 @@ export interface ReadingPayload {
   method: 'camera' | 'tap' | 'none';
   rate: number | null;
   level: Level;
-  status: ResultStatus | 'demo';
+  status: ResultStatus | 'practice';
   cutoffBpm: number;
   dangerSigns: DangerSign[];
   quality?: QualityInfo;
@@ -59,7 +59,7 @@ export interface ReadingPayload {
   heatmap?: number[];
   /** transparent heat-overlay PNG as a data URL; stored as overlay.png in S3 */
   overlayPng?: string;
-  demo?: boolean;
+  practice?: boolean;
 }
 
 export interface ReadingRecord extends ReadingPayload {
@@ -75,7 +75,7 @@ export interface AlertCreatePayload {
   readings: ReadingPayload[];
   consent: true;
   createdAt: number;
-  demo?: boolean;
+  practice?: boolean;
 }
 
 export interface AlertStatusResponse {
@@ -101,14 +101,14 @@ export interface AlertStatusResponse {
   ackBy?: string | null;
   outcome?: Outcome | null;
   outcomeAt?: number | null;
-  escalationMode: 'demo' | 'production';
+  escalationMode: 'fast' | 'production';
   /** ack window length in seconds (for the UI note) */
   ackWindowSec: number;
 }
 
 export interface AlertRecord extends AlertStatusResponse {
   level: Level;
-  demo?: boolean;
+  practice?: boolean;
 }
 
 export interface FollowUpRecord {
@@ -141,7 +141,7 @@ export interface LoginResult {
 }
 
 export interface PasliApi {
-  mode: 'demo' | 'live';
+  mode: 'local' | 'live';
   login(phone: string, password: string): Promise<LoginResult>;
   getMe(token: string): Promise<AshaProfile>;
   link(code: string, familyId: string, consent: boolean): Promise<LinkInfo>;

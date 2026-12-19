@@ -45,7 +45,7 @@ export interface EvaluateInput {
   dangerSigns: DangerSign[];
   previous?: PreviousCount | null;
   now: number;
-  /** 5 minutes in production; shortened only when running a labelled demo. */
+  /** 5 minutes in production; shortened only when running a labelled practice. */
   secondCountMinMs?: number;
 }
 

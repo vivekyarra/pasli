@@ -17,7 +17,6 @@ export function AgeScreen({ onPick, onBack }: { onPick: (band: AgeBand) => void;
       <TopBar onBack={onBack} />
       <div className="screen-head">
         <h1 className="h1">{t('age.title')}</h1>
-        <p className="sub">{t('age.subtitle')}</p>
       </div>
       <div className="age-list">
         {AGE_BANDS.map((b) => {
@@ -42,7 +41,6 @@ export function AgeScreen({ onPick, onBack }: { onPick: (band: AgeBand) => void;
           );
         })}
       </div>
-      <p className="footnote">{t('result.cutoffs')}</p>
     </div>
   );
 }

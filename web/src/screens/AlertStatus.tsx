@@ -269,7 +269,7 @@ export function AlertStatusScreen({
       </section>
 
       <div className="stack">
-        {apiMode === 'demo' && (
+        {apiMode === 'local' && (
           <button type="button" className="btn btn-tonal btn-lg" onClick={() => (window.location.hash = '#/asha/login')}>
             <Icon name="bell" size={20} />
             <span>{t('alert.openAsha')}</span>
@@ -281,7 +281,7 @@ export function AlertStatusScreen({
         </button>
       </div>
 
-      {apiMode === 'demo' && info.escalationMode === 'demo' && (
+      {apiMode === 'local' && info.escalationMode === 'fast' && (
         <p className="footnote center">{t('alert.timeoutNote', { sec: info.ackWindowSec })}</p>
       )}
       <Disclaimer />

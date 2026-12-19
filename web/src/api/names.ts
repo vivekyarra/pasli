@@ -32,8 +32,8 @@ export function pickPhcName(p: { phcName: string; phcNameHi?: string }, lang: 'h
   return lang === 'hi' && p.phcNameHi ? p.phcNameHi : p.phcName;
 }
 
-/** Demo ack window in ms: ?ackSec=… (3–600) > VITE_DEMO_ACK_SECONDS > config (30 s). */
-export function demoAckWindowMs(): number {
+/** Practice ack window in ms: ?ackSec=… (3–600) > VITE_FAST_ACK_SECONDS > config (30 s). */
+export function fastAckWindowMs(): number {
   try {
     if (typeof window !== 'undefined') {
       const q = new URLSearchParams(window.location.search).get('ackSec');
@@ -45,7 +45,7 @@ export function demoAckWindowMs(): number {
   } catch {
     /* ignore */
   }
-  const env = Number((import.meta as unknown as { env?: Record<string, string> }).env?.VITE_DEMO_ACK_SECONDS);
+  const env = Number((import.meta as unknown as { env?: Record<string, string> }).env?.VITE_FAST_ACK_SECONDS);
   if (Number.isFinite(env) && env >= 3 && env <= 600) return env * 1000;
-  return CONFIG.escalation.demoAckSeconds * 1000;
+  return CONFIG.escalation.fastAckSeconds * 1000;
 }

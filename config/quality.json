@@ -63,7 +63,7 @@
     "maxBpm": 95
   },
   "escalation": {
-    "demoAckSeconds": 30,
+    "fastAckSeconds": 30,
     "productionAckSeconds": 1800,
     "followUpDays": 3
   },

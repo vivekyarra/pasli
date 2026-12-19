@@ -42,7 +42,7 @@ export interface QualityConfig {
     minBpm: number;
     maxBpm: number;
   };
-  escalation: { demoAckSeconds: number; productionAckSeconds: number; followUpDays: number };
+  escalation: { fastAckSeconds: number; productionAckSeconds: number; followUpDays: number };
   api: { maxWaveformPoints: number };
 }
 

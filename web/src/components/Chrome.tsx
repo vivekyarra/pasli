@@ -32,10 +32,10 @@ export function LangToggle() {
   );
 }
 
-export function DemoBadge({ label, tone = 'amber' }: { label: string; tone?: 'amber' | 'blue' }) {
+export function PracticeBadge({ label, tone = 'amber' }: { label: string; tone?: 'amber' | 'blue' }) {
   return (
-    <div className={`demo-badge ${tone}`}>
-      <Icon name="warning" size={16} />
+    <div className={`practice-badge ${tone}`}>
+      <Icon name="wave" size={16} />
       <span>{label}</span>
     </div>
   );

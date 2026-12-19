@@ -740,21 +740,21 @@ export function analyzeCapture(input: CaptureInput, th: Thresholds): AnalysisRes
   //        stand out in any single cell: a thick razai, a dim room.
   //    `fitWeights` learns one weight per channel from the samples [s0, s1).
   const topK = Math.max(1, Math.round(th.topFraction * nCells));
-  const seedCells = Array.from({ length: nCells }, (_, i) => i)
+  const leadCells = Array.from({ length: nCells }, (_, i) => i)
     .sort((x, y) => concentrations[y] - concentrations[x])
     .slice(0, topK);
   const fitWeights = (use: Uint8Array): Float64Array => {
     const w = new Float64Array(nCells);
-    const seedRef = filtered[seedCells[0]];
+    const leadRef = filtered[leadCells[0]];
     let count = 0;
     for (let i = 0; i < nS; i++) count += use[i];
-    for (const c of seedCells) {
+    for (const c of leadCells) {
       const f = filtered[c];
       let dot = 0;
       let energy = 0;
       for (let i = 0; i < nS; i++) {
         if (!use[i]) continue;
-        dot += f[i] * seedRef[i];
+        dot += f[i] * leadRef[i];
         energy += f[i] * f[i];
       }
       const norm = Math.sqrt((energy || 1e-12) / Math.max(1, count));

@@ -1,4 +1,4 @@
-import { DemoApi } from './demoBackend';
+import { LocalApi } from './localBackend';
 import { HttpApi } from './httpBackend';
 import { allOutbox, enqueueOutbox, removeOutbox } from './queue';
 import { ApiError, type AlertCreatePayload, type PasliApi, type ReadingPayload } from './types';
@@ -6,14 +6,14 @@ import { ApiError, type AlertCreatePayload, type PasliApi, type ReadingPayload }
 const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env ?? {};
 const apiUrl = (env.VITE_API_URL || '').trim();
 
-export const apiMode: 'demo' | 'live' = apiUrl ? 'live' : 'demo';
+export const apiMode: 'local' | 'live' = apiUrl ? 'live' : 'local';
 
 export const api: PasliApi = apiUrl
   ? new HttpApi(apiUrl, {
       cognitoClientId: (env.VITE_COGNITO_CLIENT_ID || '').trim() || undefined,
       cognitoRegion: (env.VITE_COGNITO_REGION || '').trim() || undefined,
     })
-  : new DemoApi();
+  : new LocalApi();
 
 export function isNetworkError(err: unknown): boolean {
   return !(err instanceof ApiError);

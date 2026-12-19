@@ -443,6 +443,7 @@ export function ParentApp({
       onLinked={(info) => setSess((s) => ({ ...s, link: info }))}
       onUnlinked={() => setSess((s) => ({ ...s, link: null }))}
       onContinue={continueFromLink}
+      onContacts={(contacts) => setSess((s) => ({ ...s, contacts }))}
       onBack={closeLink}
     />
   );
@@ -508,6 +509,7 @@ export function ParentApp({
           alertError={alertError}
           onAlert={handleAlert}
           videoFile={outcome.source === 'video' ? videoFileRef.current : null}
+          contacts={session.contacts}
           onOpenAlert={() => {
             if (resultAlertId) {
               setAlertView({ id: resultAlertId, queued: resultAlertQueued });

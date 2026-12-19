@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { shareResult } from '../share';
+import { resultShareText, shareResult } from '../share';
+import type { Contacts } from '../state';
 import { useI18n, mmss } from '../i18n';
 import { TopBar, LangToggle, PracticeBadge, Disclaimer, PlayButton } from '../components/Chrome';
 import { Icon } from '../components/Illustrations';
@@ -28,6 +29,7 @@ export function ResultScreen({
   onAlert,
   onOpenAlert,
   videoFile,
+  contacts,
   onCountAgain,
   onLink,
   onHome,
@@ -42,6 +44,8 @@ export function ResultScreen({
   onOpenAlert: () => void;
   /** the clip this count was made from, when it came from a chosen video */
   videoFile?: File | null;
+  /** numbers the parent saved; used for one-tap message and call on a red result */
+  contacts?: Contacts;
   onCountAgain: () => void;
   onLink: () => void;
   onHome: () => void;
@@ -103,6 +107,11 @@ export function ResultScreen({
   const hasAlert = !!alertId;
   const red = level === 'red';
   const analysis = outcome.analysis;
+  const saved = [
+    { key: 'asha', label: t('result.contactAsha'), phone: contacts?.asha ?? '' },
+    { key: 'anm', label: t('result.contactAnm'), phone: contacts?.anm ?? '' },
+  ].filter((c) => c.phone.length === 10);
+  const contactText = encodeURIComponent(resultShareText(outcome, t, lang === 'hi' ? 'hi-IN' : 'en-IN'));
   const [includeVideo, setIncludeVideo] = useState(false);
   const [shareState, setShareState] = useState<'idle' | 'busy' | 'saved'>('idle');
   const handleShare = async () => {
@@ -198,7 +207,7 @@ export function ResultScreen({
               </button>
               <p className="alert-recipient">{ashaName}</p>
             </>
-          ) : (
+          ) : saved.length > 0 ? null : (
             <>
               <div className="error-box" role="alert">
                 <Icon name="warning" size={18} />
@@ -217,6 +226,25 @@ export function ResultScreen({
               <span>{alertError}</span>
             </div>
           )}
+
+          {saved.map((c) => (
+            <div key={c.key} className="contact-row">
+              <span className="contact-name">{c.label}</span>
+              <a
+                className="btn btn-danger"
+                href={`https://wa.me/91${c.phone}?text=${contactText}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <Icon name="upload" size={18} />
+                <span>{t('result.message')}</span>
+              </a>
+              <a className="btn btn-tonal" href={`tel:+91${c.phone}`}>
+                <Icon name="phone" size={18} />
+                <span>{t('result.call')}</span>
+              </a>
+            </div>
+          ))}
 
           <a className="btn btn-ghost btn-lg" href="tel:108">
             <Icon name="phone" size={20} />

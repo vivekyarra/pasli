@@ -5,7 +5,7 @@ import { Icon } from '../components/Illustrations';
 import { api } from '../api/client';
 import { ApiError, type LinkInfo } from '../api/types';
 import { pickName, pickVillage } from '../api/names';
-import type { Session } from '../state';
+import { cleanPhone, type Contacts, type Session } from '../state';
 
 export function LinkScreen({
   session,
@@ -13,6 +13,7 @@ export function LinkScreen({
   onLinked,
   onUnlinked,
   onContinue,
+  onContacts,
   onBack,
 }: {
   session: Session;
@@ -20,6 +21,7 @@ export function LinkScreen({
   onLinked: (link: LinkInfo) => void;
   onUnlinked: () => void;
   onContinue: () => void;
+  onContacts: (contacts: Contacts) => void;
   onBack: () => void;
 }) {
   const { t, lang } = useI18n();
@@ -28,6 +30,39 @@ export function LinkScreen({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const link = session.link;
+  const contacts = session.contacts;
+  const contactsCard = (
+    <section className="contacts-card">
+      <strong>{t('link.contactsTitle')}</strong>
+      <label className="field">
+        <span className="field-label">{t('link.contactAsha')}</span>
+        <input
+          className="text-input"
+          type="tel"
+          inputMode="numeric"
+          autoComplete="off"
+          placeholder="98765 43210"
+          value={contacts.asha}
+          onChange={(e) => onContacts({ ...contacts, asha: cleanPhone(e.target.value) })}
+        />
+      </label>
+      <label className="field">
+        <span className="field-label">{t('link.contactAnm')}</span>
+        <input
+          className="text-input"
+          type="tel"
+          inputMode="numeric"
+          autoComplete="off"
+          placeholder="98765 43210"
+          value={contacts.anm}
+          onChange={(e) => onContacts({ ...contacts, anm: cleanPhone(e.target.value) })}
+        />
+      </label>
+      <p className="contacts-hint">
+        <Icon name="shield" size={14} /> {t('link.contactsHint')}
+      </p>
+    </section>
+  );
 
   const submit = async () => {
     const clean = code.trim().toUpperCase();
@@ -80,6 +115,7 @@ export function LinkScreen({
             {t('link.unlink')}
           </button>
         </div>
+        {contactsCard}
         <Disclaimer />
       </div>
     );
@@ -138,6 +174,7 @@ export function LinkScreen({
           {!busy && <Icon name="arrowRight" size={22} />}
         </button>
       </div>
+      {contactsCard}
       <Disclaimer />
     </div>
   );

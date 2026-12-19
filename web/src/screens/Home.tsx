@@ -201,7 +201,7 @@ export function HomeScreen({
       </div>
 
       <nav className="home-links">
-        <a href="#/asha/login">
+        <a href="#/care/login">
           <Icon name="bell" size={15} />
           {t('home.ashaShort')}
         </a>

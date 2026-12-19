@@ -12,11 +12,11 @@
 
 | Step | Route | Handler | What happens |
 |---|---|---|---|
-| Link a family | `POST /link` | `readings` | Looks up the ASHA by her 6-character code and stores the link |
+| Link a family | `POST /link` | `readings` | Looks up the nurse by her 6-character code and stores the link |
 | Save a reading | `POST /readings` | `readings` | Count, age band and checklist to DynamoDB; breathing wave to S3 |
 | Raise an alert | `POST /alerts` | `alerts` | Stores the alert and starts the escalation workflow |
 | Parent status | `GET /alerts/{id}/status` | `alerts` | "Sent", "Seen", or who to call |
-| Worker dashboard | `GET /asha/alerts`, `/asha/followups` | `asha` | Cognito-protected; an ASHA sees her alerts, an ANM sees escalated ones |
+| Worker dashboard | `GET /asha/alerts`, `/asha/followups` | `asha` | Cognito-protected; the nurse sees her alerts, the doctor sees escalated ones |
 | Acknowledge | `POST /alerts/{id}/ack` | `asha` | Marks the alert seen and resumes the workflow |
 | Outcome | `POST /alerts/{id}/outcome` | `asha` | Visited, referred, at hospital |
 
@@ -38,17 +38,19 @@ Each notify step sends an SMS, stores a task token on the alert, and waits. The 
 
 ## Data model (one DynamoDB table)
 
+In code and keys, the nurse is `asha` and the doctor is `anm`.
+
 | Item | PK | SK |
 |---|---|---|
-| ASHA profile | `ASHA#<id>` | `PROFILE` |
-| ANM profile | `ANM#<id>` | `PROFILE` |
+| Nurse profile | `ASHA#<id>` | `PROFILE` |
+| Doctor profile | `ANM#<id>` | `PROFILE` |
 | Family link | `ASHA#<id>` | `FAMILY#<familyId>` |
 | Family | `FAMILY#<familyId>` | `PROFILE` |
 | Reading | `FAMILY#<familyId>` | `READING#<time>` |
 | Alert | `ASHA#<id>` | `ALERT#<time>#<alertId>` |
 | Follow-up | `ASHA#<id>` | `FOLLOWUP#<dueDate>#<alertId>` |
 
-`GSI1` finds an ASHA by her code; `GSI2` finds an alert by its id. A family is a random id generated on the phone: no name, no date of birth, no photo.
+`GSI1` finds a nurse by her code; `GSI2` finds an alert by its id. A family is a random id generated on the phone: no name, no date of birth, no photo.
 
 ## Privacy
 

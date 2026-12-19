@@ -2,7 +2,7 @@
 
 **Count a sleeping child's breaths without touching her.**
 
-Every winter cough raises the same question at 2 AM: is this a cold, or do we need to go now? Pasli props a phone beside the child, counts her breaths from the rise and fall of the blanket, says in Hindi whether that is fast for her age, and alerts the village ASHA worker when it is.
+Every winter cough raises the same question at 2 AM: is this a cold, or do we need to go now? Pasli props a phone beside the child, counts her breaths from the rise and fall of the blanket, says in Hindi whether that is fast for her age, and alerts the family's nurse when it is.
 
 Built for **Winter Hacks 2026** (WeMakeDevs × AWS Builder Center). A breath counter, not a medical device.
 
@@ -10,14 +10,14 @@ Built for **Winter Hacks 2026** (WeMakeDevs × AWS Builder Center). A breath cou
 |---|---|
 | **Live app** | https://main.drcqn8u9jalgh.amplifyapp.com (open on a phone) |
 | **Try it in 30 seconds** | Count breaths → pick an age → **Practice run**, or tap **Video** to use a clip |
-| **ASHA dashboard** | `/#/asha` (Cognito sign-in) |
+| **Nurse and doctor dashboard** | `/#/care` (Cognito sign-in) |
 | **Accuracy reports** | [`validation/`](validation/) |
 
 <p align="center">
   <img src="docs/images/home.jpg" width="24%" alt="Home screen" />
   <img src="docs/images/counting.jpg" width="24%" alt="Counting breaths" />
   <img src="docs/images/result-red.jpg" width="24%" alt="Fast breathing result" />
-  <img src="docs/images/alert.jpg" width="24%" alt="Alert sent to ASHA" />
+  <img src="docs/images/alert.jpg" width="24%" alt="Alert sent to the nurse" />
 </p>
 
 *"Pasli chalna"* (the ribs moving) is how mothers in North India describe a child working hard to breathe.
@@ -29,7 +29,7 @@ Fast breathing is the sign that separates an ordinary cold from pneumonia, and p
 | Who | The moment | Today |
 |---|---|---|
 | A parent | 2 AM, a cold room, a coughing child, a doctor an hour away | Guess, and wait for morning |
-| An ASHA worker | Dozens of coughing children across her village each week | Count breaths by eye for 60 seconds on a bare chest |
+| A nurse or health worker | Dozens of coughing children across her area each week | Count breaths by eye for 60 seconds on a bare chest |
 
 Counting by eye is hard even for trained workers ([Gavi](https://www.gavi.org/vaccineswork/how-app-built-diagnose-covid-19-finding-babies-pneumonia-rural-india)), and nobody undresses a baby in a 6°C room. Pasli needs neither.
 
@@ -52,11 +52,11 @@ Prop the phone 30 cm away. Thirty seconds later there is a number, a colour and 
 - **Share anywhere.** One tap sends a result card, and the video too if the parent chooses, through any app on the phone. Recent counts stay on the phone.
 
 ### Hand off to a person
-Link to the ASHA worker by her code for in-app alerts, or save her number and the nurse's to message or call in one tap. Red alerts the linked ASHA worker. If she does not respond, the alert moves to the nurse (ANM). If nobody responds, the parent is told to call 108 and shown the nearest health centre. Every answered case gets a day-3 follow-up.
+Link to your nurse by her code for in-app alerts, or save her number and the doctor's to message or call in one tap. Red alerts the linked nurse. If she does not respond, the alert moves to the doctor. If nobody responds, the parent is told to call 108 and shown the nearest health centre. Every answered case gets a day-3 follow-up.
 
 <p>
   <img src="docs/images/alert.jpg" width="30%" alt="Alert status" />
-  <img src="docs/images/asha.jpg" width="30%" alt="ASHA dashboard" />
+  <img src="docs/images/dashboard.jpg" width="30%" alt="Nurse dashboard" />
 </p>
 
 ### Made for the night it is used
@@ -68,10 +68,10 @@ Dark by default, readable without reading (pictures, colour, voice), works offli
 flowchart LR
   P["Phone PWA<br/>camera → motion tracking → count<br/>(on device, offline)"] -- "count, age band, wave" --> API["API Gateway<br/>HTTP API"]
   API --> L1["Lambda<br/>readings · alerts"]
-  API -- "Cognito JWT" --> L2["Lambda<br/>ASHA · ANM"]
+  API -- "Cognito JWT" --> L2["Lambda<br/>nurse · doctor"]
   L1 --> DDB[("DynamoDB")]
   L1 --> S3[("S3<br/>breathing wave")]
-  L1 -- "red" --> SFN["Step Functions<br/>ASHA → wait → ANM → wait → 108"]
+  L1 -- "red" --> SFN["Step Functions<br/>nurse → wait → doctor → wait → 108"]
   SFN --> SNS["SNS<br/>SMS"]
   SFN --> EB["EventBridge Scheduler<br/>day-3 follow-up"]
   L2 -- "acknowledge" --> SFN
@@ -98,8 +98,8 @@ It runs in a Web Worker on the phone (`web/src/counter/`), with no model to down
 | Lambda (Python 3.13) | Readings, alerts, worker dashboard, escalation steps |
 | DynamoDB (on-demand) | Profiles, links, readings, alerts, follow-ups in one table |
 | Step Functions (Standard) | The escalation: notify → wait for a tap → escalate → close |
-| Amazon Cognito | Sign-in for ASHA and ANM. Parents need no account |
-| Amazon SNS | SMS to the ASHA and the ANM |
+| Amazon Cognito | Sign-in for the nurse and the doctor. Parents need no account |
+| Amazon SNS | SMS to the nurse and the doctor |
 | EventBridge Scheduler | One day-3 follow-up reminder per case |
 | Amazon Polly | The Hindi and English voice lines, cached for offline use |
 | Amazon S3 | The breathing wave for each reading, private, 90-day expiry |
@@ -128,7 +128,7 @@ It runs in a Web Worker on the phone (`web/src/counter/`), with no model to down
 
 **Bench test, signal model.** 75 of 75 paced runs within 1 breath per minute. Report: [`validation/results.md`](validation/results.md).
 
-**Live on AWS.** The deployed escalation was exercised end to end: acknowledge → follow-up scheduled, and no answer → nurse → 108.
+**Live on AWS.** The deployed escalation was exercised end to end: acknowledge → follow-up scheduled, and no answer → doctor → 108.
 
 44 automated tests run on every pull request.
 
@@ -138,7 +138,7 @@ It runs in a Web Worker on the phone (`web/src/counter/`), with no model to down
 web/                 PWA (React, Vite, TypeScript)
   src/counter/       capture, motion tracking, DSP, worker, tap counter
   src/decision/      WHO IMCI rules
-  src/screens/       parent flow, ASHA dashboard
+  src/screens/       parent flow, nurse and doctor dashboard
   src/components/    illustrations, winter scene
 backend/             SAM template, Lambda handlers, state machine, tests
 validation/          accuracy reports and the scripts that produce them
@@ -162,9 +162,9 @@ python -m pytest backend/tests -q
 sam deploy -t backend/template.yaml --stack-name pasli --region ap-south-1 \
   --resolve-s3 --capabilities CAPABILITY_IAM CAPABILITY_NAMED_IAM
 
-# Add an ASHA and her ANM (your own phone numbers and a password of your choice)
+# Add a nurse and a doctor (your own phone numbers and a password of your choice)
 python backend/scripts/add_workers.py --stack-name pasli --region ap-south-1 \
-  --asha-phone 98XXXXXXXX --anm-phone 98XXXXXXXX --password '<choose one>'
+  --nurse-phone 98XXXXXXXX --doctor-phone 98XXXXXXXX --password '<choose one>'
 ```
 
 `add_workers.py` prints the three values for `web/.env`. Then `npm run build` and publish `web/dist`, or run `scripts/deploy.ps1`.

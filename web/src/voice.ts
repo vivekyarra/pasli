@@ -7,13 +7,13 @@ export const VOICE_TEXT: Record<Lang, Record<VoiceKey, string>> = {
   hi: {
     green: 'अभी साँस तेज़ नहीं है। कुछ बदले तो फिर गिनें।',
     yellow: 'साँस थोड़ी तेज़ है। बच्चे को शांत करें और पाँच मिनट बाद फिर गिनें।',
-    red: 'साँस तेज़ है। अभी स्वास्थ्य केंद्र जाएँ। आशा दीदी को ख़बर भेजी जा रही है।',
+    red: 'साँस तेज़ है। अभी स्वास्थ्य केंद्र जाएँ। नर्स को ख़बर भेजी जा रही है।',
     refused: 'मैं ठीक से गिन नहीं पाई। फ़ोन को टिकाकर रखें और फिर कोशिश करें।',
   },
   en: {
     green: 'Breathing is not fast right now. Count again if anything changes.',
     yellow: 'Breathing is a little fast. Calm the baby and count again in five minutes.',
-    red: 'Breathing is fast. Go to the health centre now. ASHA didi is being told.',
+    red: 'Breathing is fast. Go to the health centre now. Your nurse is being told.',
     refused: 'I could not count clearly. Prop the phone and try again.',
   },
 };

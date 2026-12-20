@@ -416,6 +416,7 @@ export function ParentApp({
         consent: true,
         createdAt,
         practice: current.practice,
+        parentPhone: sess.contacts.self && sess.contacts.self.length === 10 ? sess.contacts.self : undefined,
       };
       const res = await submitAlert(payload);
       refreshPending();
@@ -510,6 +511,7 @@ export function ParentApp({
           onAlert={handleAlert}
           videoFile={outcome.source === 'video' ? videoFileRef.current : null}
           contacts={session.contacts}
+          onSelfPhone={(self) => setSess((s) => ({ ...s, contacts: { ...s.contacts, self } }))}
           onOpenAlert={() => {
             if (resultAlertId) {
               setAlertView({ id: resultAlertId, queued: resultAlertQueued });

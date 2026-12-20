@@ -19,6 +19,8 @@ export interface Session {
 export interface Contacts {
   asha: string;
   anm: string;
+  /** the parent's own number, shared with the nurse only when an alert is sent */
+  self?: string;
 }
 
 /** Keep the last ten digits of whatever was typed. */
@@ -74,7 +76,11 @@ export function loadSession(): Session {
         link: parsed.link ?? null,
         previous: parsed.previous ?? null,
         lastAlert: parsed.lastAlert ?? null,
-        contacts: { asha: cleanPhone(parsed.contacts?.asha ?? ''), anm: cleanPhone(parsed.contacts?.anm ?? '') },
+        contacts: {
+          asha: cleanPhone(parsed.contacts?.asha ?? ''),
+          anm: cleanPhone(parsed.contacts?.anm ?? ''),
+          self: cleanPhone(parsed.contacts?.self ?? ''),
+        },
       };
     }
   } catch {

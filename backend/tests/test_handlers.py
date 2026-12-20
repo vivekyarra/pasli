@@ -506,3 +506,28 @@ def test_anm_can_see_and_acknowledge_escalated_alert(env):
     denied = asha_app.handler(
         _worker_event("anm_other", "POST /alerts/{id}/ack", "/alerts/alert_anm_1/ack", "POST", {"id": "alert_anm_1"}), None)
     assert denied["statusCode"] == 403
+
+
+def test_parent_phone_travels_with_the_alert(env):
+    link = readings_app.handler(
+        {"routeKey": "POST /link", "rawPath": "/link", "requestContext": {"http": {"method": "POST"}},
+         "body": json.dumps({"code": "ASHA01", "familyId": "fam_phone", "consent": True})}, None)
+    assert link["statusCode"] == 200
+    created = alerts_app.handler(
+        {"routeKey": "POST /alerts", "rawPath": "/alerts", "requestContext": {"http": {"method": "POST"}},
+         "body": json.dumps({"id": "alert_phone_1", "familyId": "fam_phone", "ageBand": "m2to11",
+                             "consent": True, "parentPhone": "+91 98765-43210"})}, None)
+    assert created["statusCode"] == 201
+    status = json.loads(alerts_app.handler(
+        {"routeKey": "GET /alerts/{id}/status", "rawPath": "/alerts/alert_phone_1/status",
+         "pathParameters": {"id": "alert_phone_1"}, "requestContext": {"http": {"method": "GET"}}}, None)["body"])
+    assert status["parentPhone"] == "9876543210"
+
+    # without a number the field is simply absent
+    alerts_app.handler(
+        {"routeKey": "POST /alerts", "rawPath": "/alerts", "requestContext": {"http": {"method": "POST"}},
+         "body": json.dumps({"id": "alert_phone_2", "familyId": "fam_phone", "ageBand": "m2to11", "consent": True})}, None)
+    status2 = json.loads(alerts_app.handler(
+        {"routeKey": "GET /alerts/{id}/status", "rawPath": "/alerts/alert_phone_2/status",
+         "pathParameters": {"id": "alert_phone_2"}, "requestContext": {"http": {"method": "GET"}}}, None)["body"])
+    assert "parentPhone" not in status2

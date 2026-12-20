@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { resultShareText, shareResult } from '../share';
-import type { Contacts } from '../state';
+import { cleanPhone, type Contacts } from '../state';
 import { useI18n, mmss } from '../i18n';
 import { TopBar, LangToggle, PracticeBadge, Disclaimer, PlayButton } from '../components/Chrome';
 import { Icon } from '../components/Illustrations';
@@ -30,6 +30,7 @@ export function ResultScreen({
   onOpenAlert,
   videoFile,
   contacts,
+  onSelfPhone,
   onCountAgain,
   onLink,
   onHome,
@@ -46,6 +47,7 @@ export function ResultScreen({
   videoFile?: File | null;
   /** numbers the parent saved; used for one-tap message and call on a red result */
   contacts?: Contacts;
+  onSelfPhone?: (phone: string) => void;
   onCountAgain: () => void;
   onLink: () => void;
   onHome: () => void;
@@ -197,6 +199,18 @@ export function ResultScreen({
             </button>
           ) : link ? (
             <>
+              <label className="field self-phone">
+                <span className="field-label">{t('result.yourPhone')}</span>
+                <input
+                  className="text-input"
+                  type="tel"
+                  inputMode="numeric"
+                  autoComplete="tel-national"
+                  placeholder="98765 43210"
+                  value={contacts?.self ?? ''}
+                  onChange={(e) => onSelfPhone?.(cleanPhone(e.target.value))}
+                />
+              </label>
               <p className="consent-line">
                 <Icon name="shield" size={15} />
                 <span>{t('result.consent')}</span>

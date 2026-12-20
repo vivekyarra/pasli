@@ -95,6 +95,8 @@ def _create_alert(body: dict[str, Any]) -> dict[str, Any]:
         "ageBand": age_band,
         "level": "red",
         "dangerSigns": body.get("dangerSigns") or [],
+        # Optional: the parent chose to share a number so the nurse can call back.
+        "parentPhone": "".join(ch for ch in str(body.get("parentPhone") or "") if ch.isdigit())[-10:] or None,
         "readings": _sanitize_readings(body.get("readings")),
         "ashaId": asha_id,
         "ashaName": asha["name"],

@@ -76,10 +76,14 @@ export interface AlertCreatePayload {
   consent: true;
   createdAt: number;
   practice?: boolean;
+  /** shared by the parent so the nurse can call back; optional */
+  parentPhone?: string;
 }
 
 export interface AlertStatusResponse {
   id: string;
+  /** shared by the parent so the nurse can call back */
+  parentPhone?: string;
   status: AlertStatus;
   familyId: string;
   ageBand: AgeBand;
@@ -109,6 +113,7 @@ export interface AlertStatusResponse {
 export interface AlertRecord extends AlertStatusResponse {
   level: Level;
   practice?: boolean;
+  parentPhone?: string;
 }
 
 export interface FollowUpRecord {

@@ -593,6 +593,15 @@ export function AshaAlertScreen({
         </p>
         <p className="detail-family">{t('asha.family', { id: alert.familyId })}</p>
 
+        {alert.parentPhone ? (
+          <a className="btn btn-tonal btn-lg call-parent" href={`tel:+91${alert.parentPhone}`}>
+            <Icon name="phone" size={22} />
+            <span>{t('asha.callParent', { phone: alert.parentPhone })}</span>
+          </a>
+        ) : (
+          <p className="detail-family">{t('asha.noParentPhone')}</p>
+        )}
+
         {alert.status === 'notified_asha' && (
           <button type="button" className="btn btn-primary btn-lg ack-btn" disabled={busyAck} onClick={() => void ack()}>
             <Icon name="check" size={24} strokeWidth={2.6} />

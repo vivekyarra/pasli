@@ -151,6 +151,7 @@ function statusResponse(a: StoredAlert, asha: StoredAsha, now: number): AlertSta
     ageBand: a.ageBand,
     dangerSigns: a.dangerSigns,
     readings: a.readings,
+    parentPhone: a.parentPhone,
     ashaId: a.ashaId,
     ashaName: asha.name,
     ashaNameHi: asha.nameHi,

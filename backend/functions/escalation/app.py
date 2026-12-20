@@ -79,7 +79,9 @@ def _notify_asha(event: dict[str, Any]) -> dict[str, Any]:
     asha = from_ddb(asha_resp.get("Item") or {})
     sms_sent = _send_sms(
         asha.get("phone"),
-        f"Pasli RED alert ({alert['ageBand']}). Please check app & acknowledge. ID: {alert_id[:8]}",
+        f"Pasli RED alert ({alert['ageBand']}). Please check app & acknowledge."
+        + (f" Parent: +91{alert['parentPhone']}." if alert.get("parentPhone") else "")
+        + f" ID: {alert_id[:8]}",
     )
     return {"notified": "asha", "smsSent": sms_sent}
 

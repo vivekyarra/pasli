@@ -154,7 +154,7 @@
   "result.legendHigh": "ज़्यादा",
   "result.waveformTitle": "साँस की लहर (30 सेकंड)",
   "result.methods": "दो तरीक़े: स्पेक्ट्रम {{f}} • लहर {{t}} प्रति मिनट",
-  "result.consent": "नर्स को गिनती भेजी जाएगी। वीडियो नहीं।",
+  "result.consent": "गिनती भेजी जाएगी, और आपका नंबर अगर आप डालें। वीडियो नहीं।",
   "result.dangerList": "दिखे संकेत",
   "result.firstNote": "पहली बार तेज़ थी ({{rate}}), दूसरी बार अब सामान्य है।",
   "result.statusNote": "दोबारा गिनने पर तेज़ नहीं आया।",
@@ -321,5 +321,8 @@
   "result.contactAnm": "डॉक्टर",
   "result.message": "संदेश",
   "result.call": "कॉल",
-  "home.contactSaved": "नंबर सहेजा हुआ है"
+  "home.contactSaved": "नंबर सहेजा हुआ है",
+  "result.yourPhone": "आपका नंबर, ताकि नर्स आपको कॉल कर सके (ज़रूरी नहीं)",
+  "asha.callParent": "माता-पिता को कॉल करें · {{phone}}",
+  "asha.noParentPhone": "माता-पिता ने नंबर नहीं दिया।"
 }

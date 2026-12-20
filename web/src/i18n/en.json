@@ -154,7 +154,7 @@
   "result.legendHigh": "More",
   "result.waveformTitle": "Breathing wave (30 seconds)",
   "result.methods": "Two methods: spectrum {{f}} • peaks {{t}} per minute",
-  "result.consent": "Shares the counts with your nurse. No video.",
+  "result.consent": "Shares the counts, and your number if you add it. No video.",
   "result.dangerList": "Signs seen",
   "result.firstNote": "The first count was fast ({{rate}}); this repeat is normal now.",
   "result.statusNote": "The repeat was not fast.",
@@ -321,5 +321,8 @@
   "result.contactAnm": "Doctor",
   "result.message": "Message",
   "result.call": "Call",
-  "home.contactSaved": "Number saved"
+  "home.contactSaved": "Number saved",
+  "result.yourPhone": "Your number, so the nurse can call you (optional)",
+  "asha.callParent": "Call parent · {{phone}}",
+  "asha.noParentPhone": "The parent did not share a number."
 }

@@ -234,4 +234,6 @@ def strip_alert(item: dict[str, Any]) -> dict[str, Any]:
     }
     if "practice" in item:
         out["practice"] = item["practice"]
+    if item.get("parentPhone"):
+        out["parentPhone"] = item["parentPhone"]
     return out

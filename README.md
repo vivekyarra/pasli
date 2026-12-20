@@ -12,7 +12,7 @@ Built for **Winter Hacks 2026** (WeMakeDevs × AWS Builder Center). A breath cou
 
 | | |
 |---|---|
-| **Demo video** | https://drive.google.com/file/d/1H9eV9wTggsvMoiod4WQnYkIBdS4svy6q/view?usp=sharing |
+| **Demo video** | https://youtu.be/ovdr6tA6AGI?si=CP6hckVXaNKFeqHe |
 | **Live app** | https://main.drcqn8u9jalgh.amplifyapp.com (open on a phone) |
 | **Try it in 30 seconds** | Count breaths → pick an age → **Practice run**, or tap **Video** to use a clip |
 | **Nurse and doctor dashboard** | `/#/care` (Cognito sign-in) |

@@ -184,8 +184,8 @@ python backend/scripts/add_workers.py --stack-name pasli --region ap-south-1 \
 
 ## AI tools used
 
-- **Claude (Claude Code)** for research, design, the counter, the app, the AWS backend, tests and editing the demo video.
-- **Amazon Polly** to generate the Hindi and English voice lines, which the app caches for offline use. No AI model runs in the app; the breath count is signal processing on the phone.
+- **Claude (Claude Code)** for research, design, the counter, the app, the AWS backend.
+- **Amazon Polly** to generate the Hindi and English voice lines, which the app caches for offline use.
 
 ## Credits
 

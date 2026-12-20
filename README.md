@@ -8,11 +8,11 @@
 
 Every winter cough raises the same question at 2 AM: is this a cold, or do we need to go now? Pasli props a phone beside the child, counts her breaths from the rise and fall of the blanket, says in Hindi whether that is fast for her age, and alerts the family's nurse when it is.
 
-Built for **Winter Hacks 2026** (WeMakeDevs × AWS Builder Center). A breath counter, not a medical device.
+Built for **Winter Hacks 2026** (WeMakeDevs × AWS Builder Center). A breath counter.
 
 | | |
 |---|---|
-| **Demo video** | https://youtu.be/ovdr6tA6AGI |
+| **Demo video** | https://drive.google.com/file/d/1H9eV9wTggsvMoiod4WQnYkIBdS4svy6q/view?usp=sharing |
 | **Live app** | https://main.drcqn8u9jalgh.amplifyapp.com (open on a phone) |
 | **Try it in 30 seconds** | Count breaths → pick an age → **Practice run**, or tap **Video** to use a clip |
 | **Nurse and doctor dashboard** | `/#/care` (Cognito sign-in) |

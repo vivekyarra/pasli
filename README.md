@@ -12,6 +12,7 @@ Built for **Winter Hacks 2026** (WeMakeDevs × AWS Builder Center). A breath cou
 
 | | |
 |---|---|
+| **Demo video** | https://youtu.be/ovdr6tA6AGI |
 | **Live app** | https://main.drcqn8u9jalgh.amplifyapp.com (open on a phone) |
 | **Try it in 30 seconds** | Count breaths → pick an age → **Practice run**, or tap **Video** to use a clip |
 | **Nurse and doctor dashboard** | `/#/care` (Cognito sign-in) |
@@ -180,6 +181,11 @@ python backend/scripts/add_workers.py --stack-name pasli --region ap-south-1 \
 ```
 
 `add_workers.py` prints the three values for `web/.env`. Then `npm run build` and publish `web/dist`, or run `scripts/deploy.ps1`.
+
+## AI tools used
+
+- **Claude (Claude Code)** for research, design, the counter, the app, the AWS backend, tests and editing the demo video.
+- **Amazon Polly** to generate the Hindi and English voice lines, which the app caches for offline use. No AI model runs in the app; the breath count is signal processing on the phone.
 
 ## Credits
 

@@ -1,5 +1,9 @@
 # Pasli
 
+[![CI](https://github.com/vivekyarra/pasli/actions/workflows/ci.yml/badge.svg)](https://github.com/vivekyarra/pasli/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Built on AWS](https://img.shields.io/badge/built%20on-AWS-ff9900)](docs/architecture.md)
+
 **Count a sleeping child's breaths without touching her.**
 
 Every winter cough raises the same question at 2 AM: is this a cold, or do we need to go now? Pasli props a phone beside the child, counts her breaths from the rise and fall of the blanket, says in Hindi whether that is fast for her age, and alerts the family's nurse when it is.
@@ -94,12 +98,12 @@ It runs in a Web Worker on the phone (`web/src/counter/`), with no model to down
 | Service | Job |
 |---|---|
 | Amplify Hosting | Serves the offline-first PWA over HTTPS |
-| API Gateway (HTTP API) | Public routes for parents, JWT-protected routes for health workers |
-| Lambda (Python 3.13) | Readings, alerts, worker dashboard, escalation steps |
+| API Gateway (HTTP API) | Public routes for parents, JWT-protected routes for the nurse and doctor |
+| Lambda (Python 3.13) | Readings, alerts, nurse and doctor dashboard, escalation steps |
 | DynamoDB (on-demand) | Profiles, links, readings, alerts, follow-ups in one table |
 | Step Functions (Standard) | The escalation: notify → wait for a tap → escalate → close |
 | Amazon Cognito | Sign-in for the nurse and the doctor. Parents need no account |
-| Amazon SNS | SMS to the nurse and the doctor |
+| Amazon SNS | SMS to the nurse and the doctor (see Known limits) |
 | EventBridge Scheduler | One day-3 follow-up reminder per case |
 | Amazon Polly | The Hindi and English voice lines, cached for offline use |
 | Amazon S3 | The breathing wave for each reading, private, 90-day expiry |
@@ -130,7 +134,15 @@ It runs in a Web Worker on the phone (`web/src/counter/`), with no model to down
 
 **Live on AWS.** The deployed escalation was exercised end to end: acknowledge → follow-up scheduled, and no answer → doctor → 108.
 
-44 automated tests run on every pull request.
+45 automated tests run on every pull request.
+
+## Known limits
+
+- **A breath counter, not a medical device.** It applies the WHO IMCI cut-offs to a count; it does not diagnose pneumonia.
+- **SMS is not delivered yet.** AWS has not yet raised the SMS limit on our new account, so the SNS texts do not go out. Alerts still reach the nurse's dashboard, and the parent can message or call the saved nurse and doctor in one tap.
+- **Tested, not trialled.** 28 research windows and two counts on a phone match the human references. That is evidence the counter works, not a clinical study.
+- **Placement matters.** The phone goes beside the child, still, in a lit room. Placing it on the child is not supported.
+- **The demo uses short waits.** The live stack escalates after 30 seconds (`EscalationMode=fast`) so the whole chain can be shown; a real deployment would wait longer.
 
 ## Repository
 
